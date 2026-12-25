@@ -103,6 +103,11 @@ export const assignSeatsSchema = z.object({
   count: wholeNumber(1, 200, t.errors.notEnoughSeats),
 });
 
+const newPassword = z.string().min(8, t.errors.password).max(72, t.errors.password);
+
+export const passwordSchema = z.object({ current: z.string().min(1, t.account.wrongCurrent), password: newPassword });
+export const resetPasswordSchema = z.object({ password: newPassword });
+
 export const newCollectorSchema = z.object({
   name,
   phone,

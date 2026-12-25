@@ -2,12 +2,14 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { requireOwner } from "@/lib/auth";
 import { t } from "@/lib/i18n/en";
 import { createClient } from "@/lib/supabase/server";
-import { addCollector, setUserActive } from "./actions";
+import { cn } from "@/lib/utils";
+import { addCollector, setCollectorPassword, setUserActive } from "./actions";
 import { saveMessageSettings } from "./message-actions";
 
 export default async function SettingsPage() {
@@ -23,7 +25,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.users.title}</h1>
+      <h1 className="text-2xl font-bold">{t.nav.users}</h1>
       <Link href="/settings/import" className="block py-2 font-medium underline">
         {t.import.title}
       </Link>
@@ -58,6 +60,18 @@ export default async function SettingsPage() {
               </Badge>
             </div>
             {user.role === "collector" && (
+              <details>
+                <summary className="cursor-pointer py-1 text-sm underline">{t.account.setFor}</summary>
+                <div className="pt-2">
+                  <ActionForm action={setCollectorPassword.bind(null, user.id)} submit={t.account.setFor}>
+                    <Field label={t.account.new}>
+                      <Input name="password" type="password" autoComplete="new-password" required />
+                    </Field>
+                  </ActionForm>
+                </div>
+              </details>
+            )}
+            {user.role === "collector" && (
               <ActionForm
                 action={setUserActive.bind(null, user.id, !user.active)}
                 submit={user.active ? t.users.block : t.users.unblock}
@@ -67,6 +81,14 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
+
+      <section className="grid gap-2 rounded-lg border p-3">
+        <h2 className="text-lg font-semibold">{t.backup.title}</h2>
+        <p className="text-sm">{t.backup.warning}</p>
+        <a href="/api/backup" download className={cn(buttonVariants())}>
+          {t.backup.download}
+        </a>
+      </section>
 
       <section className="grid gap-2 rounded-lg border p-3">
         <h2 className="text-lg font-semibold">{t.users.addCollector}</h2>

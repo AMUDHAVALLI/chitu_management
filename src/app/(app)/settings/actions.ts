@@ -6,7 +6,7 @@ import { readForm, type FormState } from "@/lib/forms";
 import { t } from "@/lib/i18n/en";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { newCollectorSchema } from "@/lib/validation/schemas";
+import { newCollectorSchema, resetPasswordSchema } from "@/lib/validation/schemas";
 
 export async function addCollector(_: FormState, form: FormData): Promise<FormState> {
   await requireOwner();
@@ -47,5 +47,20 @@ export async function setUserActive(userId: string, active: boolean): Promise<Fo
     .single();
   if (result.error) return { error: t.errors.generic };
   revalidatePath("/settings");
+  return { ok: true };
+}
+
+export async function setCollectorPassword(userId: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireOwner();
+  const { data, error } = readForm(resetPasswordSchema, form);
+  if (!data) return { error };
+
+  // Only a collector's password can be set this way, never another owner's.
+  const supabase = await createClient();
+  const target = await supabase.from("profiles").select("role").eq("id", userId).single();
+  if (target.data?.role !== "collector") return { error: t.errors.generic };
+
+  const result = await createAdminClient().auth.admin.updateUserById(userId, { password: data.password });
+  if (result.error) return { error: t.errors.generic };
   return { ok: true };
 }

@@ -29,7 +29,7 @@ test.beforeAll(async () => {
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("link", { name: "Groups" })).toBeVisible();
   await page.getByRole("link", { name: "Groups" }).click();
@@ -44,10 +44,10 @@ test("signed-out visitors are sent to the login page", async ({ page }) => {
 test("owner sets up a collector, a member, a group and seats", async ({ page }) => {
   await signIn(page, ownerEmail);
 
-  await page.getByRole("link", { name: "Users" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await page.getByLabel("Name", { exact: true }).fill(collectorName);
   await page.getByLabel("Email").fill(collectorEmail);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Add collector" }).click();
   await expect(page.getByText(`${collectorName} (Collector)`)).toBeVisible();
 
@@ -92,7 +92,7 @@ test("owner sets up a collector, a member, a group and seats", async ({ page }) 
 test("collector sees only the assigned seat and no owner tools", async ({ page }) => {
   await signIn(page, collectorEmail);
   await expect(page.getByRole("link", { name: "New group" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
   await page.getByRole("link", { name: groupName }).click();
   await expect(page.getByTestId("seat-1")).toContainText(memberName);

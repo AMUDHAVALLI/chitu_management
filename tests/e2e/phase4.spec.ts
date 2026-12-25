@@ -44,7 +44,7 @@ test("reminder, private bill page and reports", async ({ page, browser }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Users" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await page.getByLabel("UPI ID", { exact: true }).fill("sample@upi");
   await page.getByLabel("Name shown with the UPI ID").fill("Sample Chits");
   await page.getByRole("button", { name: "Save" }).click();

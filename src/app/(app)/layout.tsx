@@ -17,7 +17,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto max-w-2xl pb-24">
       <header className="flex items-center justify-between gap-2 p-4">
-        <span className="truncate font-medium">{user.name}</span>
+        <Link href="/account" className="truncate py-2 font-medium underline">
+          {user.name}
+        </Link>
         <form action={signOut}>
           <Button type="submit" variant="outline">
             {t.nav.signOut}

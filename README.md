@@ -1,6 +1,10 @@
 # Chitu
 
-Chit fund management. Design and rules: [docs/plan.md](docs/plan.md).
+Chit fund management.
+
+- [User guide](docs/user-guide.md)
+- [Putting it online, backup and restore](docs/deploy.md)
+- [Design and rules](docs/plan.md)
 
 ## Run it on this computer
 
@@ -23,12 +27,12 @@ For an empty database, use `npm run create-owner` instead of `npm run seed`.
 2. Collect: one tap for a full payment, "Part payment" for less, or open a member to split one payment over several bills.
 3. Month page: record the payout (it can be in parts), then close the month.
 
-Payments are never deleted. The owner cancels them with a reason, and every change is in Users, "Change log".
+Payments are never deleted. The owner cancels them with a reason, and every change is in Settings, "Change log".
 A closed month must be reopened, with a reason, before its winner, amount or payouts change.
 
 ## Importing old Excel sheets
 
-Users, "Import from Excel". The file is read on your device. For each sheet you choose, enter what the
+Settings, "Import from Excel". The file is read on your device. For each sheet you choose, enter what the
 sheet does not hold (chit value, due day), settle every flagged entry, check the preview and save.
 [docs/import-example.xlsx](docs/import-example.xlsx) shows the expected layout: names and row labels in
 column A, one column per month, and rows 1 to 7 for the month details.
@@ -37,7 +41,7 @@ Imported payments are dated on the month's due date and marked "Imported".
 
 ## Reminders and reports
 
-- Users: enter your UPI ID, the name that goes with it, and the WhatsApp message.
+- Settings: enter your UPI ID, the name that goes with it, and the WhatsApp message.
 - Home, "WhatsApp reminders": prepare the bill links, then "Open in WhatsApp" for each person and press send yourself.
 - Each person's bill page is private to whoever holds the link. "Make a new link" cancels the old one.
 - A UPI click is not proof of payment. Record it under Collect once the money has arrived.
@@ -52,6 +56,7 @@ npm run typecheck
 npm run lint
 npm test              # calculation and Row Level Security tests (local database)
 npm run test:e2e      # phone browser tests
+npm run test:restore  # backup and restore; WIPES the local database, then reseeds it
 ```
 
 If the browser download fails, run the browser tests with an installed browser:

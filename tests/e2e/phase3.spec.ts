@@ -32,7 +32,7 @@ test("import a sheet, then see it on the dashboard, member page and pending list
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Users" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await page.getByRole("link", { name: "Import from Excel" }).click();
   await page.getByLabel("Excel file").setInputFiles(file);
   await page.getByRole("checkbox", { name: sheet }).check();

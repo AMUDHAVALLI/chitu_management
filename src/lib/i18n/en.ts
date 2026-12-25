@@ -1,7 +1,7 @@
 /** All text shown in the app. Add ta.ts with the same shape for Tamil. */
 export const t = {
   appName: "Chitu",
-  nav: { home: "Home", collect: "Collect", groups: "Groups", members: "Members", users: "Users", signOut: "Sign out" },
+  nav: { home: "Home", collect: "Collect", groups: "Groups", members: "Members", users: "Settings", signOut: "Sign out" },
   common: {
     save: "Save",
     saved: "Saved",
@@ -160,6 +160,7 @@ export const t = {
     BAD_IMPORT: "The sheet could not be saved. Check the seats and months.",
     TOTALS_MISMATCH: "The totals did not match the preview, so nothing was saved.",
     BAD_MODE: "Choose cash, GPay or bank.",
+    LAST_OWNER: "There must be at least one active owner.",
     START_MONTH_LOCKED: "The start month cannot change after the first auction.",
     COMPANY_LOCKED: "The company month or seat can no longer be changed.",
   },
@@ -347,5 +348,17 @@ export const t = {
     payee: "Name shown with the UPI ID",
     template: "WhatsApp message",
     help: "{name}, {total}, {details} and {link} are filled in for each person.",
+  },
+  account: {
+    change: "Change password",
+    current: "Current password",
+    new: "New password (8 or more characters)",
+    wrongCurrent: "The current password is wrong.",
+    setFor: "Set a new password",
+  },
+  backup: {
+    title: "Backup",
+    download: "Download backup",
+    warning: "The file holds every member's name, phone number and money records. Keep it somewhere private.",
   },
 };

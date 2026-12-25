@@ -423,6 +423,9 @@ isOneToOne: false
 "ensure_bill_links":
 { Args: { "p_members": (string)[] }; Returns: undefined
                            },
+"export_backup":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "import_group":
 { Args: { "p": Json }; Returns: string
                            },

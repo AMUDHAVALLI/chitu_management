@@ -14,7 +14,10 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "seed": "node scripts/seed.mjs",
-    "create-owner": "node scripts/create-owner.mjs"
+    "create-owner": "node scripts/create-owner.mjs",
+    "restore": "node scripts/restore.mjs",
+    "test:restore": "node scripts/restore-test.mjs",
+    "check-deployment": "node scripts/check-deployment.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
