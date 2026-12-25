@@ -1,0 +1,153 @@
+import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
+import { Field } from "@/components/field";
+import { PAYMENT_MODES } from "@/components/payment-fields";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { requireUser } from "@/lib/auth";
+import { fetchBills, sum } from "@/lib/bills";
+import { formatINR, paiseToInput } from "@/lib/calc/money";
+import { formatMonth, todayIST } from "@/lib/dates";
+import { t } from "@/lib/i18n/en";
+import { createClient } from "@/lib/supabase/server";
+import { recordReceipt } from "../money-actions";
+
+const SHOWN = 100;
+
+export default async function CollectPage({ searchParams }: PageProps<"/collect">) {
+  await requireUser();
+  const params = await searchParams;
+  const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : "");
+  const groupId = /^[0-9a-f-]{36}$/.test(one(params.group)) ? one(params.group) : "";
+  const status = ["pending", "part_paid", "paid", "all"].includes(one(params.status)) ? one(params.status) : "unpaid";
+  const search = one(params.q).trim().toLowerCase();
+  const mode = one(params.mode) === "gpay" ? "gpay" : one(params.mode) === "bank" ? "bank" : "cash";
+
+  const supabase = await createClient();
+  const [groups, all] = await Promise.all([
+    supabase.from("groups").select("id, name").order("name"),
+    fetchBills(supabase, { groupId: groupId || undefined }),
+  ]);
+
+  // Totals cover the chosen group and search, whatever status is being listed.
+  const found = all.filter(
+    (b) => !search || `${b.member_name} ${b.payer_name}`.toLowerCase().includes(search),
+  );
+  const bills = found.filter((b) =>
+    status === "all" ? true : status === "unpaid" ? b.status !== "paid" : b.status === status,
+  );
+  const today = todayIST();
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">{t.collect.title}</h1>
+      <form className="grid gap-2 rounded-lg border p-3">
+        <Input name="q" type="search" defaultValue={search} placeholder={t.members.searchHint} aria-label={t.common.search} />
+        <div className="grid grid-cols-2 gap-2">
+          <Field label={t.collect.group}>
+            <NativeSelect name="group" defaultValue={groupId}>
+              <option value="">{t.collect.allGroups}</option>
+              {groups.data?.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field label={t.collect.status}>
+            <NativeSelect name="status" defaultValue={status}>
+              <option value="unpaid">{t.collect.unpaid}</option>
+              <option value="pending">{t.money.status.pending}</option>
+              <option value="part_paid">{t.money.status.part_paid}</option>
+              <option value="paid">{t.money.status.paid}</option>
+              <option value="all">{t.collect.all}</option>
+            </NativeSelect>
+          </Field>
+        </div>
+        <Field label={t.collect.oneTapMode}>
+          <NativeSelect name="mode" defaultValue={mode}>
+            {PAYMENT_MODES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Button type="submit" variant="outline">
+          {t.collect.show}
+        </Button>
+      </form>
+
+      <p data-testid="collect-totals">
+        {t.money.collected}: <strong>{formatINR(sum(found, (b) => b.paid_paise))}</strong>, {t.money.pending}:{" "}
+        <strong>{formatINR(sum(found, (b) => b.balance_paise))}</strong>
+      </p>
+      {bills.length === 0 && <p className="text-muted-foreground">{t.collect.none}</p>}
+
+      <ul className="grid gap-3">
+        {bills.slice(0, SHOWN).map((bill) => (
+          <li key={bill.id} className="grid gap-2 rounded-lg border p-3" data-testid="bill">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-semibold">{bill.member_name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
+                  {bill.payer_id !== bill.member_id && `, ${t.collect.via(bill.payer_name)}`}
+                </p>
+              </div>
+              <StatusBadge status={bill.status} />
+            </div>
+            <p>
+              {t.money.paid} {formatINR(bill.paid_paise)}, {t.money.pending}{" "}
+              <strong>{formatINR(bill.balance_paise)}</strong>
+            </p>
+            {bill.balance_paise > 0 && (
+              <>
+                <ActionForm
+                  key={`full-${bill.paid_paise}`}
+                  action={recordReceipt}
+                  submit={t.collect.markPaid(formatINR(bill.balance_paise), t.money.modes[mode])}
+                >
+                  <input type="hidden" name="requestId" value={randomUUID()} />
+                  <input type="hidden" name="paidOn" value={today} />
+                  <input type="hidden" name="mode" value={mode} />
+                  <input type="hidden" name="reference" value="" />
+                  <input type="hidden" name={`bill:${bill.id}`} value={paiseToInput(bill.balance_paise)} />
+                </ActionForm>
+                <details>
+                  <summary className="cursor-pointer py-1 text-sm font-medium underline">{t.collect.part}</summary>
+                  <div className="pt-2">
+                    <ActionForm key={`part-${bill.paid_paise}`} action={recordReceipt} submit={t.collect.savePart} variant="outline">
+                      <input type="hidden" name="requestId" value={randomUUID()} />
+                      <input type="hidden" name="paidOn" value={today} />
+                      <input type="hidden" name="reference" value="" />
+                      <Field label={t.collect.amount}>
+                        <Input name={`bill:${bill.id}`} inputMode="decimal" />
+                      </Field>
+                      <Field label={t.money.mode}>
+                        <NativeSelect name="mode" defaultValue={mode}>
+                          {PAYMENT_MODES.map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      </Field>
+                    </ActionForm>
+                  </div>
+                </details>
+              </>
+            )}
+            <Link href={`/collect/${bill.payer_id}`} className="text-sm font-medium underline">
+              {t.collect.allBills}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {bills.length > SHOWN && <p>{t.collect.more(bills.length - SHOWN)}</p>}
+    </>
+  );
+}
