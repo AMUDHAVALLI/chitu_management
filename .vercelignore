@@ -1,6 +1,7 @@
+# Leading slashes matter: "supabase" alone would also drop src/lib/supabase.
 .env*
-tests
-test-results
-playwright-report
-supabase
-docs
+/tests
+/test-results
+/playwright-report
+/supabase
+/docs
