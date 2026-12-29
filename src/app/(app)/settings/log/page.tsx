@@ -34,7 +34,7 @@ export default async function LogPage({ searchParams }: PageProps<"/settings/log
             (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
           );
           return (
-            <li key={entry.id} className="rounded-lg border p-3 text-sm break-words">
+            <li key={entry.id} className="panel text-sm break-words">
               <p className="font-medium">
                 {formatDateTime(entry.at)}, {names.get(entry.user_id ?? "") ?? t.log.system}: {entry.action}{" "}
                 {entry.table_name}

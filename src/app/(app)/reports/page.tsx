@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 /** A plain GET form: the browser downloads whatever the report address returns. */
 function ReportForm({ kind, title, children }: { kind: string; title: string; children?: React.ReactNode }) {
   return (
-    <form action={`/api/reports/${kind}`} className="grid gap-2 rounded-lg border p-3" data-testid={`report-${kind}`}>
+    <form action={`/api/reports/${kind}`} className="grid gap-2 panel" data-testid={`report-${kind}`}>
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
       <div className="grid grid-cols-2 gap-2">

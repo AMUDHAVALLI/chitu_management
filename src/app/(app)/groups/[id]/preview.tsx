@@ -45,7 +45,7 @@ export function Preview({ terms, rates, companyMonth }: Props) {
   }
 
   return (
-    <section className="grid gap-3 rounded-lg border p-3">
+    <section className="grid gap-3 panel">
       <h2 className="text-lg font-semibold">{t.preview.title}</h2>
       <div className="grid grid-cols-2 gap-2">
         <Field label={t.preview.month}>

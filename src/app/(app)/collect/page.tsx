@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { Avatar } from "@/components/avatar";
 import { Field } from "@/components/field";
 import { PAYMENT_MODES } from "@/components/payment-fields";
 import { StatusBadge } from "@/components/status-badge";
@@ -44,7 +45,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
   return (
     <>
       <h1 className="text-2xl font-bold">{t.collect.title}</h1>
-      <form className="grid gap-2 rounded-lg border p-3">
+      <form className="grid gap-2 panel">
         <Input name="q" type="search" defaultValue={search} placeholder={t.members.searchHint} aria-label={t.common.search} />
         <div className="grid grid-cols-2 gap-2">
           <Field label={t.collect.group}>
@@ -89,9 +90,10 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
 
       <ul className="grid gap-3">
         {bills.slice(0, SHOWN).map((bill) => (
-          <li key={bill.id} className="grid gap-2 rounded-lg border p-3" data-testid="bill">
-            <div className="flex items-start justify-between gap-2">
-              <div>
+          <li key={bill.id} className="grid gap-2 panel" data-testid="bill">
+            <div className="flex items-start gap-3">
+              <Avatar name={bill.member_name} />
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">{bill.member_name}</p>
                 <p className="text-sm text-muted-foreground">
                   {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}

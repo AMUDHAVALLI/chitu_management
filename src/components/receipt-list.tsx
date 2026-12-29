@@ -27,7 +27,7 @@ export function ReceiptList({
   return (
     <ul className="grid gap-2">
       {rows.map((row) => (
-        <li key={row.id} className="rounded-lg border p-3">
+        <li key={row.id} className="panel">
           <p className={row.cancelled_at ? "text-muted-foreground line-through" : "font-medium"}>
             {formatINR(row.applied_paise ?? row.amount_paise)}
             {row.applied_paise !== undefined && row.applied_paise !== row.amount_paise &&

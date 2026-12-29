@@ -40,7 +40,7 @@ export function Importer({ initialMembers }: { initialMembers: Member[] }) {
       {error && <p className="text-destructive">{error}</p>}
 
       {grids.length > 0 && (
-        <fieldset className="rounded-lg border p-3">
+        <fieldset className="panel">
           <legend className="font-semibold">{t.import.sheets}</legend>
           {grids.map((grid) => (
             <label key={grid.name} className="flex items-center gap-2 py-1">

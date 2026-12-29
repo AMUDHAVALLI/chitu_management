@@ -51,7 +51,7 @@ export function SheetEditor({ grid, members, onSaved }: Props) {
 
   if (result.groupId) {
     return (
-      <section className="rounded-lg border p-3" data-testid={`sheet-${grid.name}`}>
+      <section className="panel" data-testid={`sheet-${grid.name}`}>
         <h2 className="text-lg font-semibold">{grid.name}</h2>
         <Link href={`/groups/${result.groupId}`} className="underline">
           {t.import.saved}
@@ -83,7 +83,7 @@ export function SheetEditor({ grid, members, onSaved }: Props) {
     });
 
   return (
-    <section className="grid gap-3 rounded-lg border p-3" data-testid={`sheet-${grid.name}`}>
+    <section className="grid gap-3 panel" data-testid={`sheet-${grid.name}`}>
       <h2 className="text-lg font-semibold">{grid.name}</h2>
       {textSetting("groupName", t.groups.name)}
       {textSetting("chitValue", t.groups.chitValue)}

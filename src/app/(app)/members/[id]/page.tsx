@@ -42,7 +42,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
       <ul className="grid gap-2">
         {seats.map((seat) => (
           <li key={seat.id}>
-            <Link className="block rounded-lg border p-3" href={`/groups/${seat.groups.id}`}>
+            <Link className="block panel" href={`/groups/${seat.groups.id}`}>
               {seat.groups.name}: {t.seats.seat(seat.seat_number)}
               {seat.member_id !== member.id && ` (${t.seats.paidThrough})`}
             </Link>

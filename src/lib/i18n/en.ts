@@ -14,6 +14,7 @@ export const t = {
   },
   login: {
     title: "Sign in",
+    tagline: "Chit groups, collections and payouts in one place",
     email: "Email",
     password: "Password",
     submit: "Sign in",
@@ -218,7 +219,7 @@ export const t = {
     allGroups: "All groups",
     group: "Group",
     status: "Status",
-    unpaid: "Pending and part-paid",
+    unpaid: "Unpaid",
     all: "All",
     oneTapMode: "One-tap Paid uses",
     show: "Show",
@@ -239,6 +240,7 @@ export const t = {
   log: { title: "Change log", empty: "Nothing yet.", system: "System", older: "Older entries" },
   dashboard: {
     title: "Home",
+    collectedOf: (billed: string) => `of ${billed} billed`,
     thisMonth: (label: string) => `Bills for ${label}`,
     allPending: "Pending, all months",
     overdue: "Past the due date",

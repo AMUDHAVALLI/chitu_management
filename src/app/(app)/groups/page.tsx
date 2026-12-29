@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Avatar } from "@/components/avatar";
 import { requireUser } from "@/lib/auth";
 import { formatINR } from "@/lib/calc/money";
 import { t } from "@/lib/i18n/en";
@@ -29,17 +29,16 @@ export default async function GroupsPage() {
         {groups.map((group) => (
           <li key={group.id}>
             <Link href={`/groups/${group.id}`}>
-              <Card>
-                <CardContent className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-medium">{group.name}</p>
-                    <p className="text-muted-foreground">
-                      {formatINR(group.chit_value_paise)}, {t.groups.months(group.seat_count)}
-                    </p>
-                  </div>
-                  <Badge variant="secondary">{t.groups.status[group.status]}</Badge>
-                </CardContent>
-              </Card>
+              <div className="panel flex items-center gap-3">
+                <Avatar name={group.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{group.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {formatINR(group.chit_value_paise)}, {t.groups.months(group.seat_count)}
+                  </p>
+                </div>
+                <Badge variant="secondary">{t.groups.status[group.status]}</Badge>
+              </div>
             </Link>
           </li>
         ))}

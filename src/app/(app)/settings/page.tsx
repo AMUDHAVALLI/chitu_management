@@ -32,7 +32,7 @@ export default async function SettingsPage() {
       <Link href="/settings/log" className="block py-2 font-medium underline">
         {t.log.title}
       </Link>
-      <section className="grid gap-2 rounded-lg border p-3">
+      <section className="grid gap-2 panel">
         <h2 className="text-lg font-semibold">{t.settingsForm.title}</h2>
         <ActionForm action={saveMessageSettings} submit={t.common.save}>
           <Field label={t.settingsForm.upiId}>
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
 
       <ul className="grid gap-2">
         {users.map((user) => (
-          <li key={user.id} className="grid gap-2 rounded-lg border p-3">
+          <li key={user.id} className="grid gap-2 panel">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium">
                 {user.name} ({t.users[user.role]})
@@ -82,7 +82,7 @@ export default async function SettingsPage() {
         ))}
       </ul>
 
-      <section className="grid gap-2 rounded-lg border p-3">
+      <section className="grid gap-2 panel">
         <h2 className="text-lg font-semibold">{t.backup.title}</h2>
         <p className="text-sm">{t.backup.warning}</p>
         <a href="/api/backup" download className={cn(buttonVariants())}>
@@ -90,7 +90,7 @@ export default async function SettingsPage() {
         </a>
       </section>
 
-      <section className="grid gap-2 rounded-lg border p-3">
+      <section className="grid gap-2 panel">
         <h2 className="text-lg font-semibold">{t.users.addCollector}</h2>
         <ActionForm action={addCollector} submit={t.users.addCollector}>
           <Field label={t.members.name}>

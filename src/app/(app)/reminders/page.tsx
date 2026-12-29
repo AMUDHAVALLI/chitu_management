@@ -51,7 +51,7 @@ export default async function RemindersPage() {
             link,
           });
           return (
-            <li key={payer.id} className="grid gap-2 rounded-lg border p-3" data-testid="reminder">
+            <li key={payer.id} className="grid gap-2 panel" data-testid="reminder">
               <p className="flex justify-between gap-2 font-semibold">
                 <span>{payer.name}</span>
                 <span>{formatINR(payer.totalPaise)}</span>

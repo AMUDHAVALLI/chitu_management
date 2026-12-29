@@ -30,7 +30,7 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
       </p>
 
       {open.length > 0 && (
-        <section className="grid gap-2 rounded-lg border p-3">
+        <section className="grid gap-2 panel">
           <h2 className="text-lg font-semibold">{t.collect.open}</h2>
           <SplitForm
             // A new form after each payment, so old amounts are never sent twice.

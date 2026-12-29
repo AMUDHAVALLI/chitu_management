@@ -104,7 +104,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
       )}
 
       {isOwner && filled < group.seat_count && (
-        <section className="grid gap-2 rounded-lg border p-3">
+        <section className="grid gap-2 panel">
           <h2 className="text-lg font-semibold">{t.seats.quickAdd}</h2>
           <ActionForm action={assignSeats} submit={t.common.add}>
             <input type="hidden" name="groupId" value={group.id} />
@@ -135,7 +135,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
             </>
           );
           return (
-            <li key={seat.id} className="rounded-lg border p-3" data-testid={`seat-${seat.seat_number}`}>
+            <li key={seat.id} className="panel" data-testid={`seat-${seat.seat_number}`}>
               {!isOwner ? (
                 summary
               ) : (
@@ -187,7 +187,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
 
       {isOwner && (
         <>
-          <section className="grid gap-2 rounded-lg border p-3">
+          <section className="grid gap-2 panel">
             <h2 className="text-lg font-semibold">{t.rates.title}</h2>
             {rates.map((rate) => (
               <div key={rate.id} className="grid gap-2">
@@ -217,7 +217,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
             </details>
           </section>
 
-          <details className="rounded-lg border p-3">
+          <details className="panel">
             <summary className="cursor-pointer py-1 font-medium">{t.groups.settings}</summary>
             <div className="grid gap-4 pt-3">
               <ActionForm action={saveGroupSettings} submit={t.common.save}>

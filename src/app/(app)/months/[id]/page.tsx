@@ -77,7 +77,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
         </p>
       )}
 
-      <section className="grid gap-2 rounded-lg border p-3">
+      <section className="grid gap-2 panel">
         {isOwner && (
           <p>
             {t.month.winner}: <strong>{winner}</strong>
@@ -100,7 +100,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
         />
       </section>
 
-      <section className="grid gap-2 rounded-lg border p-3">
+      <section className="grid gap-2 panel">
         <h2 className="text-lg font-semibold">{t.month.bills}</h2>
         <p data-testid="month-totals">
           {t.money.collected}: <strong>{formatINR(sum(bills, (b) => b.paid_paise))}</strong>,{" "}
@@ -123,7 +123,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
 
       {isOwner && (
         <>
-          <section className="grid gap-3 rounded-lg border p-3">
+          <section className="grid gap-3 panel">
             <h2 className="text-lg font-semibold">{t.month.payouts}</h2>
             <p data-testid="payout-totals">
               {t.month.paidOut}: <strong>{formatINR(paidOut)}</strong>, {t.month.leftToPay}:{" "}
@@ -151,7 +151,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
           {open ? (
             <>
               {left === 0 && <ActionForm action={closeMonth.bind(null, month.id)} submit={t.month.close} />}
-              <details className="rounded-lg border p-3">
+              <details className="panel">
                 <summary className="cursor-pointer py-1 font-medium">{t.auction.correctTitle}</summary>
                 <div className="pt-3">
                   {month.source === "import" && <p className="pb-2 text-destructive">{t.import.correctWarning}</p>}

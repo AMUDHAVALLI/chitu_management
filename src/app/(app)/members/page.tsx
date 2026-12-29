@@ -1,7 +1,8 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Avatar } from "@/components/avatar";
 import { Input } from "@/components/ui/input";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/en";
@@ -35,7 +36,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
       </form>
 
       {isOwner && (
-        <details className="rounded-lg border p-3">
+        <details className="panel">
           <summary className="cursor-pointer py-1 font-medium">{t.members.new}</summary>
           <div className="pt-3">
             <ActionForm action={saveMember.bind(null, null)} submit={t.members.new}>
@@ -50,12 +51,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
         {members.map((member) => (
           <li key={member.id}>
             <Link href={`/members/${member.id}`}>
-              <Card>
-                <CardContent className="flex justify-between gap-2">
-                  <span className="font-medium">{member.name}</span>
-                  <span className="text-muted-foreground">{member.phone}</span>
-                </CardContent>
-              </Card>
+              <div className="panel flex items-center gap-3">
+                <Avatar name={member.name} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{member.name}</span>
+                  <span className="block text-sm text-muted-foreground">{member.phone}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
+              </div>
             </Link>
           </li>
         ))}

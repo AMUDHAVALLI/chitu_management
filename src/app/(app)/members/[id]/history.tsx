@@ -78,7 +78,7 @@ export async function MemberHistory({
 
   return (
     <>
-      <section className="rounded-lg border p-3" data-testid="balance">
+      <section className="panel" data-testid="balance">
         <p className="text-sm text-muted-foreground">{t.member.balance}</p>
         <p className="text-2xl font-bold">{formatINR(sum(own, (b) => b.balance_paise))}</p>
         {others.length > 0 && (
@@ -96,7 +96,7 @@ export async function MemberHistory({
       <ul className="grid gap-2" data-testid="wins">
         {wins.map(({ month, bill }) => (
           <li key={month.id}>
-            <Link href={`/months/${month.id}`} className="block rounded-lg border p-3">
+            <Link href={`/months/${month.id}`} className="block panel">
               {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(month.month_date)}:{" "}
               {t.preview.payout} <strong>{formatINR(month.payout_paise)}</strong>
             </Link>

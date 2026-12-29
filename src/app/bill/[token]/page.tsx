@@ -44,14 +44,17 @@ export default async function BillPageView({ params }: PageProps<"/bill/[token]"
 
   return (
     <main className="mx-auto grid max-w-md gap-4 p-4">
-      <h1 className="text-2xl font-bold">{page.name}</h1>
-      <p className="text-lg" data-testid="bill-total">
-        {total > 0 ? t.billPage.total : t.pending.none} {total > 0 && <strong>{formatINR(total)}</strong>}
-      </p>
+      <header className="grid gap-1 rounded-3xl bg-linear-to-br from-teal-700 to-teal-950 p-5 text-white shadow-lg">
+        <h1 className="text-xl font-bold">{page.name}</h1>
+        <p data-testid="bill-total">
+          <span className="block text-sm opacity-80">{total > 0 ? t.billPage.total : t.pending.none}</span>{" "}
+          {total > 0 && <strong className="text-4xl tabular-nums">{formatINR(total)}</strong>}
+        </p>
+      </header>
 
       <ul className="grid gap-2">
         {page.bills.map((bill, i) => (
-          <li key={i} className="flex justify-between gap-2 rounded-lg border p-3">
+          <li key={i} className="flex justify-between gap-2 panel">
             <span>
               {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
               {bill.member_id !== page.member_id && ` (${bill.member_name})`}

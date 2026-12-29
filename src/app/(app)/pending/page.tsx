@@ -53,7 +53,7 @@ export default async function PendingPage({ searchParams }: PageProps<"/pending"
 
       <ul className="grid gap-2">
         {payers.map((payer) => (
-          <li key={payer.id} className="grid gap-1 rounded-lg border p-3" data-testid="payer">
+          <li key={payer.id} className="grid gap-1 panel" data-testid="payer">
             <p className="flex justify-between gap-2 font-semibold">
               <Link href={`/collect/${payer.id}`} className="underline">
                 {payer.name}
