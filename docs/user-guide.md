@@ -81,6 +81,33 @@ To restore it, see [deploy.md](deploy.md).
 
 ---
 
+## Automatic SMS reminders
+
+Your own Android phone sends the SMS. On the 30th (the last day of February) at 9 AM and 8 PM,
+one message goes to each person who owes money that is already due. It gives the total and the
+link to their bill page. Anyone you have marked as paid before 8 PM does not get the second one.
+
+**Set up the phone once**
+
+1. Install "SMS Gateway for Android" from
+   https://github.com/capcom6/android-sms-gateway/releases (it is not on the Play Store).
+   Android may warn about it because it can send SMS. Allow the SMS permission.
+2. In the app turn on "Cloud Server" and press Start. It shows a username and a password.
+3. In the app's Settings, under Encryption, type a long passphrase of your own.
+4. In the app's Settings, under Messages, set the working hours to end at 10 PM or turn them
+   off. Otherwise the 8 PM message is held back.
+5. In the phone's battery settings, let the app run without restriction.
+6. Give the username, password and passphrase to the person who runs the app (see
+   docs/deploy.md). Do not send them in a chat group.
+
+**Use it.** Home, "WhatsApp reminders", "Automatic SMS reminders". Send a test SMS to yourself,
+then turn sending on. The list there shows who was sent a message and which ones failed.
+
+- The phone must be on, with internet and signal, at those times. A morning message that the
+  phone could not send by 7 PM is dropped, and an evening one after 10 PM.
+- Mark payments as received as they come in, or those people are reminded again.
+- A message with the link is usually 2 SMS. Personal SIMs allow about 100 SMS a day.
+
 ## For collectors
 
 You see only the seats given to you.

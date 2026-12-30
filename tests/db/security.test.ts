@@ -67,7 +67,7 @@ describe("backup export", () => {
     expect((await collector.rpc("export_backup")).error?.message).toBe("OWNER_ONLY");
     const owner = (await signedInUser("owner")).client;
     const { data } = await owner.rpc("export_backup");
-    expect(Object.keys((data as { tables: object }).tables)).toHaveLength(13);
+    expect(Object.keys((data as { tables: object }).tables)).toHaveLength(14);
   });
 
   it("lists every table", async () => {

@@ -325,17 +325,37 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "id": string,"only_row": boolean,"upi_id": string,"upi_payee_name": string,"whatsapp_template": string
+                    "id": string,"only_row": boolean,"sms_enabled": boolean,"upi_id": string,"upi_payee_name": string,"whatsapp_template": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"only_row"?: boolean,"upi_id"?: string,"upi_payee_name"?: string,"whatsapp_template"?: string
+                    "id"?: string,"only_row"?: boolean,"sms_enabled"?: boolean,"upi_id"?: string,"upi_payee_name"?: string,"whatsapp_template"?: string
                   }
                   Update: {
-                    "id"?: string,"only_row"?: boolean,"upi_id"?: string,"upi_payee_name"?: string,"whatsapp_template"?: string
+                    "id"?: string,"only_row"?: boolean,"sms_enabled"?: boolean,"upi_id"?: string,"upi_payee_name"?: string,"whatsapp_template"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"sms_reminders": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"error": string | null,"id": string,"member_id": string,"run_date": string,"slot": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id": string,"run_date": string,"slot": string,"status"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id"?: string,"run_date"?: string,"slot"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_reminders_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }

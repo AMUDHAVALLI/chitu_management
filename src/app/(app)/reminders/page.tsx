@@ -1,4 +1,5 @@
 import { MessageCircle, PartyPopper } from "lucide-react";
+import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { Empty } from "@/components/empty";
 import { ActionForm } from "@/components/action-form";
@@ -37,6 +38,9 @@ export default async function RemindersPage() {
     <>
       <h1 className="text-2xl font-bold">{t.reminders.title}</h1>
       <p>{t.reminders.note}</p>
+      <Link href="/reminders/sms" className="py-1 underline">
+        {t.sms.link}
+      </Link>
       {payers.length === 0 && <Empty icon={PartyPopper}>{t.pending.none}</Empty>}
       {missing.length > 0 && (
         <ActionForm action={createLinks.bind(null, missing)} submit={t.reminders.prepare(missing.length)} />

@@ -61,6 +61,16 @@ node --env-file=.env.hosted scripts/check-deployment.mjs
 Every line must say `OK`. Then, on your phone: sign in, install the app, and run one month of a
 made-up group. Send yourself its WhatsApp message and pay ₹1 through the UPI button.
 
+## Automatic SMS (optional)
+
+1. Apply the new database change: `npx supabase db push`.
+2. Add `SMS_GATEWAY_USERNAME`, `SMS_GATEWAY_PASSWORD`, `SMS_GATEWAY_PASSPHRASE` (from the phone,
+   see the user guide), `CRON_SECRET`, `SUPABASE_SECRET_KEY` and `APP_URL` to the Vercel project,
+   then redeploy.
+3. Put `CRON_SECRET`, `APP_URL` and `DATABASE_URL` in `.env.hosted` and run
+   `node --env-file=.env.hosted scripts/schedule-reminders.mjs` once.
+4. In the app, send a test SMS before turning sending on.
+
 ## 5. Restoring a backup
 
 Restore only into a **new, empty** project.

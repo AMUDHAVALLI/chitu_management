@@ -18,7 +18,11 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const open = request.nextUrl.pathname === "/login" || request.nextUrl.pathname.startsWith("/bill/");
+  const open = 
+    request.nextUrl.pathname === "/login" ||
+    request.nextUrl.pathname.startsWith("/bill/") ||
+    // Has its own secret; the timer cannot sign in.
+    request.nextUrl.pathname === "/api/cron/reminders";
   if (!data && !open) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
