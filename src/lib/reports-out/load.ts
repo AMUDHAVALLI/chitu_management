@@ -1,7 +1,7 @@
 import "server-only";
 import { fetchBills, type Bill } from "@/lib/bills";
 import { todayIST } from "@/lib/dates";
-import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { fetchAll } from "@/lib/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { commissionReport, memberReport, monthReport, pendingReport, type Report } from "./model";
@@ -17,12 +17,11 @@ export async function loadReport(kind: string, query: URLSearchParams): Promise<
   if (kind === "pending") {
     const [bills, members] = await Promise.all([
       fetchBills(supabase, { groupId: uuid(query.get("group")) || undefined }),
-      fetchAll((a, b) => supabase.from("members").select("id, member_no, phone").order("id").range(a, b)),
+      fetchAll((a, b) => supabase.from("members").select("id, phone").order("id").range(a, b)),
     ]);
     return pendingReport(
       bills,
       new Map(members.map((m) => [m.id, m.phone])),
-      new Map(members.map((m) => [m.id, t.members.code(m.member_no)])),
       today,
     );
   }
@@ -41,7 +40,7 @@ export async function loadReport(kind: string, query: URLSearchParams): Promise<
     return monthReport(
       row.groups.name,
       row,
-      winner ? `${winner.seat_number}. ${winner.member_name}` : "",
+      winner ? `${billLabel(winner)} ${winner.member_name}` : "",
       payouts.data.reduce((s, p) => s + p.amount_paise, 0),
       bills,
     );
@@ -89,7 +88,7 @@ async function winsOf(supabase: Awaited<ReturnType<typeof createClient>>, bills:
     for (const m of months) {
       const bill = own.get(`${m.id}:${m.winner_seat_id}`);
       if (bill) {
-        wins.push({ group_name: bill.group_name, seat_number: bill.seat_number, month_date: m.month_date, payout_paise: m.payout_paise });
+        wins.push({ group_name: bill.group_name, seat: billLabel(bill), month_date: m.month_date, payout_paise: m.payout_paise });
       }
     }
   }

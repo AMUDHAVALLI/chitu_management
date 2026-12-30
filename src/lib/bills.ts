@@ -17,6 +17,8 @@ export type Bill = {
   due_date: string;
   seat_id: string;
   seat_number: number;
+  member_no: number | null;
+  member_seat: number | null;
   member_id: string;
   member_name: string;
   payer_id: string;

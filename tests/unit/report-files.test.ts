@@ -6,7 +6,7 @@ import { toXlsx } from "@/lib/reports-out/xlsx";
 
 const bill = (over: Partial<StatementBill>): StatementBill => ({
   id: "1", group_id: "g", group_name: "2 lakh", month_id: "m", month_number: 1, month_date: "2026-01-01",
-  due_date: "2026-01-10", seat_id: "s", seat_number: 1, member_id: "a", member_name: "Asha", payer_id: "a",
+  due_date: "2026-01-10", seat_id: "s", seat_number: 1, member_no: 1, member_seat: null, member_id: "a", member_name: "Asha", payer_id: "a",
   payer_name: "Asha", amount_paise: 750000, paid_paise: 0, balance_paise: 750000, status: "pending", ...over,
 });
 const bills = [
@@ -23,7 +23,7 @@ async function sheetRows(file: Buffer, index = 0) {
 }
 
 describe("pending list report", () => {
-  const report = pendingReport(bills, new Map([["a", "9000000000"]]), new Map([["a", "M001"]]), "2026-02-01");
+  const report = pendingReport(bills, new Map([["a", "9000000000"]]), "2026-02-01");
 
   it("totals what is pending", () => {
     expect(report.summary[0].value).toBe(18400050);
@@ -48,7 +48,7 @@ describe("member statement", () => {
     { id: "a", member_no: 1, name: "Asha" },
     bills,
     [{ paid_on: "2026-01-05", mode: "imported", reference: null, bill_id: "1", amount_paise: 500000 }],
-    [{ group_name: "2 lakh", seat_number: 1, month_date: "2026-01-01", payout_paise: 18150000 }],
+    [{ group_name: "2 lakh", seat: "M001", month_date: "2026-01-01", payout_paise: 18150000 }],
     "2026-02-01",
   );
 

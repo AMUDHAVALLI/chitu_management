@@ -5,6 +5,7 @@
 import { formatPercent } from "@/lib/calc/money";
 import { formatDate, formatMonth } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { pendingByPayer, type ReportBill } from "@/lib/reports";
 
 export type ColumnType = "text" | "number" | "money";
@@ -26,6 +27,8 @@ export type StatementBill = ReportBill & {
   id: string;
   group_name: string;
   seat_number: number;
+  member_no: number | null;
+  member_seat: number | null;
   member_id: string;
   month_number: number;
   status: "pending" | "part_paid" | "paid";
@@ -39,17 +42,15 @@ const r = t.reports;
 export function pendingReport(
   bills: StatementBill[],
   phones: Map<string, string | null>,
-  codes: Map<string, string>,
   today: string,
 ): Report {
   const rows = pendingByPayer(bills).flatMap((payer) =>
     payer.bills.map((b) => [
-      codes.get(payer.id) ?? "",
       payer.name,
       phones.get(payer.id) ?? "",
       b.member_name,
       b.group_name,
-      b.seat_number,
+      billLabel(b),
       formatMonth(b.month_date),
       formatDate(b.due_date),
       b.amount_paise,
@@ -67,12 +68,12 @@ export function pendingReport(
       {
         heading: r.pending,
         columns: [
-          col(t.members.id, "text", 9), col(r.payer, "text", 20), col(t.members.phone), col(t.seats.member, "text", 20), col(t.collect.group, "text", 18),
-          col(r.seat, "number", 6), col(r.month, "text", 10), col(t.month.due, "text", 12),
+          col(r.payer, "text", 20), col(t.members.phone), col(t.seats.member, "text", 20), col(t.collect.group, "text", 18),
+          col(t.members.id, "text", 9), col(r.month, "text", 10), col(t.month.due, "text", 12),
           money(t.money.billed), money(t.money.paid), money(t.money.pending),
         ],
         rows,
-        total: [r.total, null, null, null, null, null, null, null,
+        total: [r.total, null, null, null, null, null, null,
           add(open, (b) => b.amount_paise), add(open, (b) => b.paid_paise), total],
       },
     ],
@@ -89,7 +90,7 @@ export function monthReport(
   payoutPaidPaise: number,
   bills: StatementBill[],
 ): Report {
-  const ordered = [...bills].sort((a, b) => a.seat_number - b.seat_number);
+  const ordered = [...bills].sort((a, b) => (a.member_no ?? 0) - (b.member_no ?? 0) || a.seat_number - b.seat_number);
   const figure = (label: string, value: number) => ({ label, value, type: "money" as const });
   return {
     title: r.month_statement,
@@ -109,9 +110,9 @@ export function monthReport(
     sections: [
       {
         heading: t.month.bills,
-        columns: [col(r.seat, "number", 6), col(t.seats.member, "text", 24), money(t.money.billed),
+        columns: [col(t.members.id, "text", 9), col(t.seats.member, "text", 24), money(t.money.billed),
           money(t.money.paid), money(t.money.pending), col(t.collect.status, "text", 10)],
-        rows: ordered.map((b) => [b.seat_number, b.member_name, b.amount_paise, b.paid_paise, b.balance_paise, t.money.status[b.status]]),
+        rows: ordered.map((b) => [billLabel(b), b.member_name, b.amount_paise, b.paid_paise, b.balance_paise, t.money.status[b.status]]),
         total: [null, r.total, add(bills, (b) => b.amount_paise), add(bills, (b) => b.paid_paise),
           add(bills, (b) => b.balance_paise), null],
       },
@@ -151,7 +152,7 @@ export function memberReport(
   member: { id: string; member_no: number; name: string },
   bills: StatementBill[],
   payments: { paid_on: string; mode: string; reference: string | null; bill_id: string; amount_paise: number }[],
-  wins: { group_name: string; seat_number: number; month_date: string; payout_paise: number }[],
+  wins: { group_name: string; seat: string; month_date: string; payout_paise: number }[],
   today: string,
 ): Report {
   const byBill = new Map(bills.map((b) => [b.id, b]));
@@ -172,29 +173,29 @@ export function memberReport(
     sections: [
       {
         heading: t.month.bills,
-        columns: [col(t.collect.group, "text", 24), col(r.seat, "number", 6), col(r.month, "text", 10),
+        columns: [col(t.collect.group, "text", 24), col(t.members.id, "text", 9), col(r.month, "text", 10),
           money(t.money.billed), money(t.money.paid), money(t.money.pending)],
-        rows: bills.map((b) => [label(b), b.seat_number, formatMonth(b.month_date), b.amount_paise, b.paid_paise, b.balance_paise]),
+        rows: bills.map((b) => [label(b), billLabel(b), formatMonth(b.month_date), b.amount_paise, b.paid_paise, b.balance_paise]),
         total: [r.total, null, null, add(bills, (b) => b.amount_paise), add(bills, (b) => b.paid_paise),
           add(bills, (b) => b.balance_paise)],
       },
       {
         heading: t.money.receipts,
         columns: [col(t.money.date, "text", 12), col(t.money.mode, "text", 10), col(t.money.reference, "text", 16),
-          col(t.collect.group, "text", 24), col(r.seat, "number", 6), money(t.collect.amount)],
+          col(t.collect.group, "text", 24), col(t.members.id, "text", 9), money(t.collect.amount)],
         rows: [...payments]
           .sort((a, b) => a.paid_on.localeCompare(b.paid_on))
           .map((p) => {
             const bill = byBill.get(p.bill_id)!;
             const modes: Record<string, string> = { ...t.money.modes, imported: t.money.imported };
-            return [formatDate(p.paid_on), modes[p.mode], p.reference ?? "", label(bill), bill.seat_number, p.amount_paise];
+            return [formatDate(p.paid_on), modes[p.mode], p.reference ?? "", label(bill), billLabel(bill), p.amount_paise];
           }),
         total: [r.total, null, null, null, null, paid],
       },
       {
         heading: t.member.wins,
-        columns: [col(t.collect.group, "text", 24), col(r.seat, "number", 6), col(r.month, "text", 10), money(t.preview.payout)],
-        rows: wins.map((w) => [w.group_name, w.seat_number, formatMonth(w.month_date), w.payout_paise]),
+        columns: [col(t.collect.group, "text", 24), col(t.members.id, "text", 9), col(r.month, "text", 10), money(t.preview.payout)],
+        rows: wins.map((w) => [w.group_name, w.seat, formatMonth(w.month_date), w.payout_paise]),
       },
     ],
   };

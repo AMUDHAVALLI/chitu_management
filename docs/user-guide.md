@@ -111,7 +111,8 @@ then turn sending on. The list there shows who was sent a message and which ones
 ## Member ID
 
 Every member gets an ID such as M001 automatically. It stays the same in every group, never
-changes and is never used again. Seat numbers belong to a group; the ID belongs to the person.
+changes and is never used again. Seats are shown by this ID instead of a seat number. A person
+with two seats in a group shows as M001 (1) and M001 (2).
 You can search by it under Members and Collect.
 
 ## For collectors

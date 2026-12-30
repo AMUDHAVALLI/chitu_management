@@ -13,6 +13,7 @@ import { formatINR } from "@/lib/calc/money";
 import { formatMonth, todayIST } from "@/lib/dates";
 import { fetchAll } from "@/lib/fetch-all";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { pendingByPayer } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 
@@ -78,7 +79,7 @@ export default async function PendingPage({ searchParams }: PageProps<"/pending"
               {payer.bills.map((bill) => (
                 <li key={bill.id} className="flex justify-between gap-2">
                   <span>
-                    {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
+                    {bill.group_name}, {billLabel(bill)}, {formatMonth(bill.month_date)}
                     {bill.member_id !== payer.id && `, ${bill.member_name}`}{" "}
                     {bill.due_date < today && <Badge variant="destructive">{t.pending.overdue}</Badge>}
                   </span>

@@ -10,6 +10,7 @@ import { formatINR } from "@/lib/calc/money";
 import { formatMonth } from "@/lib/dates";
 import { fetchAll } from "@/lib/fetch-all";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import type { Database } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ function BillRows({ bills, memberId }: { bills: Bill[]; memberId: string }) {
       {bills.map((bill) => (
         <li key={bill.id} className="flex justify-between gap-2">
           <span>
-            {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
+            {bill.group_name}, {billLabel(bill)}, {formatMonth(bill.month_date)}
             {bill.member_id !== memberId && `, ${bill.member_name}`}: {formatINR(bill.amount_paise)}
             {bill.status === "part_paid" && `, ${t.money.pending} ${formatINR(bill.balance_paise)}`}
           </span>
@@ -99,7 +100,7 @@ export async function MemberHistory({
         {wins.map(({ month, bill }) => (
           <li key={month.id}>
             <Link href={`/months/${month.id}`} className="block panel">
-              {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(month.month_date)}:{" "}
+              {bill.group_name}, {billLabel(bill)}, {formatMonth(month.month_date)}:{" "}
               {t.preview.payout} <strong>{formatINR(month.payout_paise)}</strong>
             </Link>
           </li>

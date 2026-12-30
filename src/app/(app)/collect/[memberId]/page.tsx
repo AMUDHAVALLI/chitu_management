@@ -9,6 +9,7 @@ import { fetchBills, fetchReceipts, sum } from "@/lib/bills";
 import { formatINR } from "@/lib/calc/money";
 import { formatMonth, todayIST } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { createClient } from "@/lib/supabase/server";
 import { cancelReceipt } from "../../money-actions";
 import { SplitForm } from "./split-form";
@@ -44,7 +45,7 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
             today={todayIST()}
             bills={open.map((b) => ({
               id: b.id,
-              label: `${b.group_name}, ${t.seats.seat(b.seat_number)}, ${formatMonth(b.month_date)}`,
+              label: `${b.group_name}, ${billLabel(b)}, ${formatMonth(b.month_date)}`,
               balancePaise: b.balance_paise,
             }))}
           />

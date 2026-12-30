@@ -19,6 +19,7 @@ import { fetchBills, sum } from "@/lib/bills";
 import { formatINR, paiseToInput } from "@/lib/calc/money";
 import { formatDate, formatMonth, todayIST } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { billLabel, seatLabels } from "@/lib/seat-label";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { cancelPayout, closeMonth, correctMonth, recordPayout, reopenMonth } from "../../money-actions";
@@ -35,7 +36,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
   const [group, seats, members, others, payouts, bills] = await Promise.all([
     supabase.from("groups").select("*").eq("id", month.group_id).single(),
     supabase.from("seats").select("id, seat_number, member_id").eq("group_id", month.group_id).order("seat_number"),
-    supabase.from("members").select("id, name"),
+    supabase.from("members").select("id, member_no, name"),
     supabase.from("months").select("winner_seat_id").eq("group_id", month.group_id).neq("id", month.id),
     supabase.from("payouts").select("*").eq("month_id", month.id).order("created_at"),
     fetchBills(supabase, { monthId: month.id }),
@@ -43,11 +44,12 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
   if (!group.data || !seats.data) throw new Error("Could not load the month.");
 
   const names = new Map(members.data?.map((m) => [m.id, m.name]));
+  const labels = seatLabels(seats.data, members.data ?? []);
   // The winner is named as they were billed, even if the seat has since moved.
   const winnerBill = bills.find((b) => b.seat_id === month.winner_seat_id);
   const winnerSeat = seats.data.find((s) => s.id === month.winner_seat_id);
   const winner = winnerSeat
-    ? `${t.seats.seat(winnerSeat.seat_number)}: ${winnerBill?.member_name ?? names.get(winnerSeat.member_id!) ?? ""}`
+    ? `${winnerBill ? billLabel(winnerBill) : labels.get(winnerSeat.id)}: ${winnerBill?.member_name ?? names.get(winnerSeat.member_id!) ?? ""}`
     : "";
 
   const paidOut = sum(payouts.data?.filter((p) => !p.cancelled_at) ?? [], (p) => p.amount_paise);
@@ -120,7 +122,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
           {bills.map((bill) => (
             <li key={bill.id} className="flex items-center justify-between gap-2 py-2">
               <Link href={`/collect/${bill.payer_id}`} className="truncate py-1 font-medium">
-                {bill.seat_number}. {bill.member_name}
+                {billLabel(bill)} {bill.member_name}
               </Link>
               <StatusBadge status={bill.status} />
             </li>
@@ -180,7 +182,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
                       : eligible
                     ).map((s) => ({
                       id: s.id,
-                      label: `${t.seats.seat(s.seat_number)}: ${names.get(s.member_id!) ?? ""}`,
+                      label: `${labels.get(s.id)}: ${names.get(s.member_id!) ?? ""}`,
                     }))}
                     winner={month.winner_seat_id}
                     auction={month.type === "auction" ? paiseToInput(month.auction_paise) : ""}

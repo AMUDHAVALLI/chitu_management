@@ -61,7 +61,7 @@ test("reminder, private bill page and reports", async ({ page, browser }) => {
   const card = page.getByTestId("reminder").filter({ hasText: payer });
   await card.locator("summary", { hasText: "See the message" }).click();
   await expect(card.getByTestId("message")).toContainText("₹42,000");
-  await expect(card.getByTestId("message")).toContainText(`${groupName}, Seat 1: ₹10,500`);
+  await expect(card.getByTestId("message")).toContainText(`${groupName}, ${code} (1): ₹10,500`);
   const whatsapp = await card.getByRole("link", { name: "Open in WhatsApp" }).getAttribute("href");
   expect(whatsapp).toContain("https://wa.me/919000000000?text=");
   const billUrl = await card.getByRole("link", { name: "Open their bill page" }).getAttribute("href");

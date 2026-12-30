@@ -43,7 +43,7 @@ test("import a sheet, then see it on the dashboard, member page and pending list
   await expect(editor.getByTestId("issues")).toContainText("To fix or decide: 2");
   await expect(editor.getByRole("button", { name: "Save this sheet" })).toBeDisabled();
 
-  await editor.getByLabel('Month 3, sheet says "Bala S."').selectOption({ label: `Seat 3: Bala Sample ${run}` });
+  await editor.getByLabel('Month 3, sheet says "Bala S."').selectOption({ label: `3. Bala Sample ${run}` });
   await expect(editor.getByTestId("issues")).toContainText("due is ₹10,600 but the formula gives ₹10,500");
   await editor.getByLabel("Keep as written").check();
   await expect(editor.getByTestId("import-totals")).toContainText("Billed ₹1,34,400, paid ₹94,100, pending ₹40,300");

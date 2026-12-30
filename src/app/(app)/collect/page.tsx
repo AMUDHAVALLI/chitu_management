@@ -16,6 +16,7 @@ import { formatINR, paiseToInput } from "@/lib/calc/money";
 import { fetchAll } from "@/lib/fetch-all";
 import { formatMonth, todayIST } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { createClient } from "@/lib/supabase/server";
 import { recordReceipt } from "../money-actions";
 
@@ -132,9 +133,9 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
               <Avatar name={bill.member_name} />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{bill.member_name}</p>
-                <p className="text-xs text-muted-foreground">{codes.get(bill.member_id)}</p>
+                <p className="text-xs text-muted-foreground">{billLabel(bill)}</p>
                 <p className="text-sm text-muted-foreground">
-                  {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
+                  {bill.group_name}, {formatMonth(bill.month_date)}
                   {bill.payer_id !== bill.member_id && `, ${t.collect.via(bill.payer_name)}`}
                 </p>
               </div>

@@ -14,6 +14,7 @@ import { fetchBills, sum } from "@/lib/bills";
 import { formatINR, formatPercent } from "@/lib/calc/money";
 import { formatMonth } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { seatLabels } from "@/lib/seat-label";
 import { createClient } from "@/lib/supabase/server";
 import {
   assignSeats,
@@ -51,7 +52,8 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
   const rates = rateResult.data ?? [];
   if (monthResult.error) throw new Error(monthResult.error.message);
   const months = monthResult.data;
-  const memberName = new Map(members.map((m) => [m.id, `${m.name} (${t.members.code(m.member_no)})`]));
+  const memberName = new Map(members.map((m) => [m.id, m.name]));
+  const labels = seatLabels(seats, members);
   const collectorName = new Map(collectors.map((c) => [c.id, c.name]));
   const filled = seats.filter((s) => s.member_id).length;
 
@@ -92,7 +94,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
             {t.money.collected}: <strong className="text-green-700">{formatINR(sum(bills, (b) => b.paid_paise))}</strong>,{" "}
             {t.money.pending}: <strong className="text-rose-700">{formatINR(sum(bills, (b) => b.balance_paise))}</strong>
           </p>
-          <MonthGrid months={months} seats={seats} bills={bills} />
+          <MonthGrid labels={labels} months={months} seats={seats} bills={bills} />
         </>
       )}
 
@@ -139,12 +141,18 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
           const summary = (
             <span className="flex min-w-0 flex-1 items-center gap-3">
               <span
-                className={`flex size-11 shrink-0 items-center justify-center rounded-full font-bold ${
+                className={`flex size-12 shrink-0 items-center justify-center rounded-full text-center text-xs font-bold ${
                   seat.member_id ? "bg-secondary text-primary" : "border border-dashed text-muted-foreground"
                 }`}
               >
-                <span className="sr-only">{t.seats.seat(seat.seat_number)}</span>
-                <span aria-hidden="true">{seat.seat_number}</span>
+                {seat.member_id ? (
+                  labels.get(seat.id)
+                ) : (
+                  <>
+                    <span className="sr-only">{labels.get(seat.id)}</span>
+                    <span aria-hidden="true">{seat.seat_number}</span>
+                  </>
+                )}
               </span>
               <span className="min-w-0">
                 <span className={`block truncate ${seat.member_id ? "font-semibold" : "text-muted-foreground"}`}>{holder}</span>
@@ -264,7 +272,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
                     <option value="">{t.common.none}</option>
                     {seats.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {t.seats.seat(s.seat_number)}{" "}
+                        {labels.get(s.id)}{" "}
                         {s.member_id ? memberName.get(s.member_id) : t.seats.empty}
                       </option>
                     ))}

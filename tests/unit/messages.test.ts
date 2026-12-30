@@ -8,7 +8,7 @@ describe("reminder message", () => {
     const text = dueLines(
       [bill, { ...bill, balance_paise: 250 }, { ...bill, seat_number: 4, member_id: "b", member_name: "Bala" }],
       "a",
-      (n) => `Seat ${n}`,
+      (b) => `Seat ${b.seat_number}`,
     );
     expect(text).toBe("2 lakh, Seat 3: ₹7,502.50\n2 lakh, Seat 4 (Bala): ₹7,500");
   });

@@ -362,7 +362,7 @@ isOneToOne: false
           Views: {
             "bill_status": {
                   Row: {
-                    "amount_paise": number,"balance_paise": number | null,"due_date": string,"group_id": string,"group_name": string,"id": string,"member_id": string,"member_name": string | null,"month_date": string,"month_id": string,"month_number": number,"paid_paise": number,"payer_id": string | null,"payer_name": string | null,"seat_id": string,"seat_number": number,"status": string | null
+                    "amount_paise": number,"balance_paise": number | null,"due_date": string,"group_id": string,"group_name": string,"id": string,"member_id": string,"member_name": string | null,"member_no": number | null,"member_seat": number | null,"month_date": string,"month_id": string,"month_number": number,"paid_paise": number,"payer_id": string | null,"payer_name": string | null,"seat_id": string,"seat_number": number,"status": string | null
                   }
                   ComputedFields: never
                   Relationships: [

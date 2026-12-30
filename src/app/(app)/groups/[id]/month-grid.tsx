@@ -7,21 +7,30 @@ import { t } from "@/lib/i18n/en";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Month = Database["public"]["Tables"]["months"]["Row"];
-type Seat = { id: string; seat_number: number };
+type Seat = { id: string };
 
 const cell = "border px-2 py-1 text-right whitespace-nowrap";
 const head = "sticky left-0 border bg-background px-2 py-1 text-left whitespace-nowrap";
 const tone = { paid: "bg-green-100", part_paid: "bg-amber-100", pending: "bg-red-100" };
 
 /** Laid out like the old workbook: one column per month, one row per seat. */
-export function MonthGrid({ months, seats, bills }: { months: Month[]; seats: Seat[]; bills: Bill[] }) {
+export function MonthGrid({
+  months,
+  seats,
+  bills,
+  labels,
+}: {
+  months: Month[];
+  seats: Seat[];
+  bills: Bill[];
+  labels: Map<string, string>;
+}) {
   const byCell = new Map(bills.map((b) => [`${b.month_id}:${b.seat_id}`, b]));
-  const seatNumber = new Map(seats.map((s) => [s.id, s.seat_number]));
   const rows: [string, (m: Month) => string][] = [
     [
       t.month.winner,
       // A collector cannot see other seats, so theirs may not include the winner.
-      (m) => (seatNumber.has(m.winner_seat_id) ? t.seats.seat(seatNumber.get(m.winner_seat_id)!) : "-"),
+      (m) => labels.get(m.winner_seat_id) ?? "-",
     ],
     [t.month.auction, (m) => (m.type === "company" ? t.month.company : formatINR(m.auction_paise))],
     [t.month.payout, (m) => formatINR(m.payout_paise)],
@@ -59,7 +68,7 @@ export function MonthGrid({ months, seats, bills }: { months: Month[]; seats: Se
           ))}
           {seats.map((seat) => (
             <tr key={seat.id}>
-              <th className={head}>{t.seats.seat(seat.seat_number)}</th>
+              <th className={head}>{labels.get(seat.id)}</th>
               {months.map((m) => {
                 const bill = byCell.get(`${m.id}:${seat.id}`);
                 return (

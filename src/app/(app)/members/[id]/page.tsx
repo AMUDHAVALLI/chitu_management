@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/en";
+import { seatLabels } from "@/lib/seat-label";
 import { createClient } from "@/lib/supabase/server";
 import { saveMember } from "../actions";
 import { MemberFields } from "../member-fields";
@@ -25,6 +26,18 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
     .or(`member_id.eq.${member.id},collected_through.eq.${member.id}`)
     .order("seat_number");
   if (error) throw new Error(error.message);
+
+  // Every seat of those groups, to tell apart two seats held by one person.
+  const groupIds = [...new Set(seats.map((s) => s.groups.id))];
+  const [all, numbers] = await Promise.all([
+    supabase.from("seats").select("id, seat_number, member_id, group_id").in("group_id", groupIds),
+    supabase.from("members").select("id, member_no"),
+  ]);
+  const labels = new Map(
+    groupIds.flatMap((group) => [
+      ...seatLabels((all.data ?? []).filter((s) => s.group_id === group), numbers.data ?? []),
+    ]),
+  );
 
   const isOwner = user.role === "owner";
   const others = isOwner
@@ -48,7 +61,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
         {seats.map((seat) => (
           <li key={seat.id}>
             <Link className="block panel" href={`/groups/${seat.groups.id}`}>
-              {seat.groups.name}: {t.seats.seat(seat.seat_number)}
+              {seat.groups.name}: {labels.get(seat.id)}
               {seat.member_id !== member.id && ` (${t.seats.paidThrough})`}
             </Link>
           </li>

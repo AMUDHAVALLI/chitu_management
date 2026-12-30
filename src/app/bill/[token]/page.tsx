@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatINR } from "@/lib/calc/money";
 import { formatDate, formatMonth } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { upiLink } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ type BillPage = {
   bills: {
     group_name: string;
     seat_number: number;
+    member_no: number;
+    member_seat: number | null;
     month_date: string;
     due_date: string;
     member_id: string;
@@ -56,7 +59,7 @@ export default async function BillPageView({ params }: PageProps<"/bill/[token]"
         {page.bills.map((bill, i) => (
           <li key={i} className="flex justify-between gap-2 panel">
             <span>
-              {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
+              {bill.group_name}, {billLabel(bill)}, {formatMonth(bill.month_date)}
               {bill.member_id !== page.member_id && ` (${bill.member_name})`}
               <span className="block text-sm text-muted-foreground">
                 {t.month.due}: {formatDate(bill.due_date)}

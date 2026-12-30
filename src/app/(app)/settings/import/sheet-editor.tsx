@@ -184,7 +184,7 @@ export function SheetEditor({ grid, members, onSaved }: Props) {
                 <option value="">{t.auction.chooseWinner}</option>
                 {analysis.seats.map((seat, i) => (
                   <option key={seat.row} value={seat.row}>
-                    {t.seats.seat(i + 1)}: {seat.name}
+                    {i + 1}. {seat.name}
                   </option>
                 ))}
               </NativeSelect>
@@ -266,7 +266,7 @@ export function SheetEditor({ grid, members, onSaved }: Props) {
               <tbody>
                 {(
                   [
-                    [t.month.winner, (m) => t.seats.seat(m.winner_seat)],
+                    [t.month.winner, (m) => String(m.winner_seat)],
                     [t.month.auction, (m) => formatINR(m.auction_paise)],
                     [t.preview.due, (m) => formatINR(m.due_paise)],
                     [t.month.payout, (m) => (m.payout_paid ? t.money.paid : t.money.pending)],

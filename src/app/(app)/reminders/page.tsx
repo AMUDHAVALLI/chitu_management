@@ -10,6 +10,7 @@ import { fetchBills } from "@/lib/bills";
 import { formatINR } from "@/lib/calc/money";
 import { fetchAll } from "@/lib/fetch-all";
 import { t } from "@/lib/i18n/en";
+import { billLabel } from "@/lib/seat-label";
 import { dueLines, fillTemplate, whatsappLink } from "@/lib/messages";
 import { pendingByPayer } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,7 @@ export default async function RemindersPage() {
           const message = fillTemplate(settings.data.whatsapp_template, {
             name: payer.name,
             total: formatINR(payer.totalPaise),
-            details: dueLines(payer.bills, payer.id, t.seats.seat),
+            details: dueLines(payer.bills, payer.id, billLabel),
             link,
           });
           return (

@@ -3,17 +3,19 @@ import { formatINR, type Paise } from "@/lib/calc/money";
 export type MessageBill = {
   group_name: string;
   seat_number: number;
+  member_no?: number | null;
+  member_seat?: number | null;
   member_id: string;
   member_name: string;
   balance_paise: Paise;
 };
 
 /** One line per seat, adding up its unpaid months. Seats paid for others carry their name. */
-export function dueLines(bills: MessageBill[], payerId: string, seatLabel: (n: number) => string): string {
+export function dueLines(bills: MessageBill[], payerId: string, seatLabel: (bill: MessageBill) => string): string {
   const seats = new Map<string, { label: string; paise: number }>();
   for (const bill of bills) {
     const who = bill.member_id === payerId ? "" : ` (${bill.member_name})`;
-    const label = `${bill.group_name}, ${seatLabel(bill.seat_number)}${who}`;
+    const label = `${bill.group_name}, ${seatLabel(bill)}${who}`;
     const seat = seats.get(label) ?? { label, paise: 0 };
     seat.paise += bill.balance_paise;
     seats.set(label, seat);
