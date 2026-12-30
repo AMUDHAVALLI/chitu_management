@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
+import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
-import { formatINR } from "@/lib/calc/money";
+import { formatINR, paiseToInput } from "@/lib/calc/money";
 import { formatDate, formatMonth } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
 import { billLabel } from "@/lib/seat-label";
@@ -78,9 +79,14 @@ export default async function BillPageView({ params }: PageProps<"/bill/[token]"
           </a>
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made on the server */}
           <img src={qr} alt={t.billPage.qr} className="w-64" />
-          <p className="text-sm">
-            {t.billPage.upi}: {page.upi_id}
+          <p className="text-sm break-all">
+            {t.billPage.upi}: <span className="select-all font-semibold">{page.upi_id}</span>
           </p>
+          <div className="grid w-full grid-cols-2 gap-2">
+            <CopyButton value={page.upi_id} label={t.billPage.copyUpi} />
+            <CopyButton value={paiseToInput(total)} label={t.billPage.copyAmount} />
+          </div>
+          {total > 200000 && <p className="rounded-lg bg-muted p-3 text-sm">{t.billPage.overLimit}</p>}
         </section>
       )}
       {total > 0 && <p className="rounded-lg bg-amber-100 p-3 text-sm">{t.billPage.confirmNote}</p>}

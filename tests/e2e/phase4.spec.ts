@@ -76,6 +76,16 @@ test("reminder, private bill page and reports", async ({ page, browser }) => {
     "href", /^upi:\/\/pay\?pa=sample@upi&pn=Sample%20Chits&am=42000\.00&cu=INR/,
   );
   await expect(bill.getByRole("img", { name: "UPI QR code" })).toBeVisible();
+  // Above ₹2,000 the page explains paying by UPI ID, and copies what is needed.
+  await expect(bill.getByText("Above ₹2,000")).toBeVisible();
+  await visitor.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const clipboard = () => bill.evaluate(() => navigator.clipboard.readText());
+  await bill.getByRole("button", { name: "Copy UPI ID" }).click();
+  await expect(bill.getByRole("button", { name: "Copied" })).toHaveCount(1);
+  expect(await clipboard()).toBe("sample@upi");
+  await bill.getByRole("button", { name: "Copy amount" }).click();
+  await expect(bill.getByRole("button", { name: "Copied" })).toHaveCount(2);
+  expect(await clipboard()).toBe("42000");
   await bill.goto("/reports");
   await expect(bill).toHaveURL(/\/login$/);
   expect((await bill.request.get("/api/reports/commission?format=pdf", { maxRedirects: 0 })).status()).toBe(307);

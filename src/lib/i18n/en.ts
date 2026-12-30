@@ -354,6 +354,11 @@ export const t = {
     pay: (amount: string) => `Pay ${amount} by UPI`,
     qr: "UPI QR code",
     upi: "UPI ID",
+    copyUpi: "Copy UPI ID",
+    copyAmount: "Copy amount",
+    copied: "Copied",
+    overLimit:
+      "Above ₹2,000 the button or QR code may fail. Copy the UPI ID, open your UPI app, choose \"Pay to UPI ID\", paste it and enter the amount.",
     confirmNote: "Paying here does not update this page at once. Your payment is confirmed only when it is marked as received.",
   },
   reports: {
