@@ -2,8 +2,7 @@
 // Usage: node --env-file=.env.hosted scripts/restore.mjs chitu-backup-2027-01-31.json.gz
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import pg from "pg";
-import { adminClient, env } from "./lib.mjs";
+import { adminClient, dbClient, env } from "./lib.mjs";
 
 const file = process.argv[2];
 if (!file) throw new Error("Give the backup file: node scripts/restore.mjs <file.json.gz>");
@@ -13,7 +12,7 @@ if (backup.format !== 1) throw new Error("This is not a backup this script under
 const password = env("RESTORE_PASSWORD");
 if (password.length < 8) throw new Error("RESTORE_PASSWORD must be at least 8 characters.");
 
-const db = new pg.Client({ connectionString: env("DATABASE_URL") });
+const db = dbClient();
 await db.connect();
 const admin = adminClient();
 const created = [];

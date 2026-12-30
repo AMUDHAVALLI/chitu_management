@@ -2,13 +2,13 @@
 // Usage: node --env-file=.env.hosted scripts/schedule-reminders.mjs
 // Run it again after changing APP_URL or CRON_SECRET.
 import pg from "pg";
-import { env } from "./lib.mjs";
+import { dbClient, env } from "./lib.mjs";
 
 const url = `${env("APP_URL").replace(/\/$/, "")}/api/cron/reminders`;
 const secret = env("CRON_SECRET");
 if (secret.length < 32) throw new Error("CRON_SECRET must be at least 32 characters.");
 
-const db = new pg.Client({ connectionString: env("DATABASE_URL") });
+const db = dbClient();
 await db.connect();
 try {
   await db.query("create extension if not exists pg_cron");
