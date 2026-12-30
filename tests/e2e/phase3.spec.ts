@@ -58,6 +58,21 @@ test("import a sheet, then see it on the dashboard, member page and pending list
 
   expect(await fits()).toBe(true);
 
+  // Month by month: who has paid and who has not.
+  await page.getByRole("link", { name: "Collect" }).click();
+  await page.getByLabel("Group").selectOption({ label: sheet });
+  await page.getByLabel("Month").selectOption({ label: "Feb 2026" });
+  await page.getByRole("button", { name: "Show" }).click();
+  const chips = page.getByTestId("status-chips");
+  await expect(chips.getByRole("link", { name: "Paid 3", exact: true })).toBeVisible();
+  await expect(chips.getByRole("link", { name: "Unpaid 1" })).toBeVisible();
+  await expect(page.getByTestId("collect-totals")).toContainText("Collected: ₹37,500, Pending: ₹12,500");
+  await expect(page.getByTestId("bill")).toHaveCount(1);
+  await chips.getByRole("link", { name: "Paid 3", exact: true }).click();
+  await expect(page.getByTestId("bill")).toHaveCount(3);
+  await expect(page.getByLabel("Month")).toHaveValue("2026-02");
+  expect(await fits()).toBe(true);
+
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page.getByTestId("group-progress").filter({ hasText: sheet })).toContainText("3 of 4 months");
   await expect(page.getByTestId("payouts-due")).toContainText(`Bala Sample ${run}`);

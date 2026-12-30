@@ -85,7 +85,8 @@ To restore it, see [deploy.md](deploy.md).
 
 You see only the seats given to you.
 
-1. Open **Collect**. Search by name or choose a group.
+1. Open **Collect**. Search by name, or choose a group and a **month**, then press "Show".
+   The buttons below show how many are unpaid, paid and part-paid; press one to list them.
 2. Choose how you are being paid under "One-tap Paid uses", then press "Show".
 3. Full amount: press **Paid**. It is recorded with today's date.
 4. Less than the full amount: **Part payment**.

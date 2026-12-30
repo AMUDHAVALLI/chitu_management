@@ -222,6 +222,8 @@ export const t = {
     status: "Status",
     unpaid: "Unpaid",
     all: "All",
+    month: "Month",
+    allMonths: "All months",
     oneTapMode: "One-tap Paid uses",
     show: "Show",
     none: "No bills match.",

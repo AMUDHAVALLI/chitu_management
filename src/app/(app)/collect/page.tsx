@@ -27,6 +27,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
   const groupId = /^[0-9a-f-]{36}$/.test(one(params.group)) ? one(params.group) : "";
   const status = ["pending", "part_paid", "paid", "all"].includes(one(params.status)) ? one(params.status) : "unpaid";
   const search = one(params.q).trim().toLowerCase();
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(one(params.month)) ? one(params.month) : "";
   const mode = one(params.mode) === "gpay" ? "gpay" : one(params.mode) === "bank" ? "bank" : "cash";
 
   const supabase = await createClient();
@@ -35,19 +36,34 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
     fetchBills(supabase, { groupId: groupId || undefined }),
   ]);
 
-  // Totals cover the chosen group and search, whatever status is being listed.
+  const months = [...new Set(all.map((b) => b.month_date.slice(0, 7)))].sort().reverse();
+  // Totals and counts cover the chosen group, month and search, whatever status is listed.
   const found = all.filter(
-    (b) => !search || `${b.member_name} ${b.payer_name}`.toLowerCase().includes(search),
+    (b) =>
+      (!month || b.month_date.startsWith(month)) &&
+      (!search || `${b.member_name} ${b.payer_name}`.toLowerCase().includes(search)),
   );
-  const bills = found.filter((b) =>
-    status === "all" ? true : status === "unpaid" ? b.status !== "paid" : b.status === status,
-  );
+  const inStatus = (wanted: string) =>
+    found.filter((b) =>
+      wanted === "all" ? true : wanted === "unpaid" ? b.status !== "paid" : b.status === wanted,
+    );
+  const bills = inStatus(status);
+  const chips = [
+    { key: "unpaid", label: t.collect.unpaid },
+    { key: "paid", label: t.money.status.paid },
+    { key: "part_paid", label: t.money.status.part_paid },
+    { key: "pending", label: t.money.status.pending },
+    { key: "all", label: t.collect.all },
+  ];
+  const chipQuery = (wanted: string) => ({ group: groupId, month, q: search, mode, status: wanted });
   const today = todayIST();
 
   return (
     <>
       <h1 className="text-2xl font-bold">{t.collect.title}</h1>
-      <form className="grid gap-2 panel">
+      {/* The key makes the fields follow the address when a button changes it. */}
+      <form key={`${groupId}-${month}-${mode}-${search}`} className="grid gap-2 panel">
+        <input type="hidden" name="status" value={status} />
         <Input name="q" type="search" defaultValue={search} placeholder={t.members.searchHint} aria-label={t.common.search} />
         <div className="grid grid-cols-2 gap-2">
           <Field label={t.collect.group}>
@@ -60,13 +76,14 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
               ))}
             </NativeSelect>
           </Field>
-          <Field label={t.collect.status}>
-            <NativeSelect name="status" defaultValue={status}>
-              <option value="unpaid">{t.collect.unpaid}</option>
-              <option value="pending">{t.money.status.pending}</option>
-              <option value="part_paid">{t.money.status.part_paid}</option>
-              <option value="paid">{t.money.status.paid}</option>
-              <option value="all">{t.collect.all}</option>
+          <Field label={t.collect.month}>
+            <NativeSelect name="month" defaultValue={month}>
+              <option value="">{t.collect.allMonths}</option>
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonth(`${m}-01`)}
+                </option>
+              ))}
             </NativeSelect>
           </Field>
         </div>
@@ -83,6 +100,21 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
           {t.collect.show}
         </Button>
       </form>
+
+      <nav aria-label={t.collect.status} className="flex flex-wrap gap-2" data-testid="status-chips">
+        {chips.map((chip) => (
+          <Link
+            key={chip.key}
+            href={{ pathname: "/collect", query: chipQuery(chip.key) }}
+            aria-current={chip.key === status ? "true" : undefined}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold ${
+              chip.key === status ? "border-primary bg-primary text-primary-foreground" : "bg-card"
+            }`}
+          >
+            {chip.label} {inStatus(chip.key).length}
+          </Link>
+        ))}
+      </nav>
 
       <p data-testid="collect-totals">
         {t.money.collected}: <strong>{formatINR(sum(found, (b) => b.paid_paise))}</strong>, {t.money.pending}:{" "}
