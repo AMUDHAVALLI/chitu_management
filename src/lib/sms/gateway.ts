@@ -7,6 +7,18 @@ import { createCipheriv, pbkdf2Sync, randomBytes } from "node:crypto";
 
 export type GatewayConfig = { url: string; username: string; password: string; passphrase: string };
 
+/** Names (never values) of the server settings SMS still needs. */
+export function missingSettings(env: Record<string, string | undefined> = process.env): string[] {
+  return [
+    "SMS_GATEWAY_USERNAME",
+    "SMS_GATEWAY_PASSWORD",
+    "SMS_GATEWAY_PASSPHRASE",
+    "CRON_SECRET",
+    "SUPABASE_SECRET_KEY",
+    "APP_URL",
+  ].filter((name) => !env[name]);
+}
+
 export function gatewayConfig(env: Record<string, string | undefined> = process.env): GatewayConfig | null {
   const { SMS_GATEWAY_USERNAME: username, SMS_GATEWAY_PASSWORD: password, SMS_GATEWAY_PASSPHRASE: passphrase } = env;
   if (!username || !password || !passphrase) return null;

@@ -5,7 +5,7 @@ import { requireOwner } from "@/lib/auth";
 import { formatINR } from "@/lib/calc/money";
 import { formatDateTime } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
-import { gatewayConfig } from "@/lib/sms/gateway";
+import { missingSettings } from "@/lib/sms/gateway";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { checkStatuses, setSms, testSms } from "./actions";
@@ -24,7 +24,8 @@ export default async function SmsPage() {
   if (settings.error) throw new Error(settings.error.message);
   if (log.error) throw new Error(log.error.message);
   const on = settings.data.sms_enabled;
-  const ready = gatewayConfig() !== null && Boolean(process.env.APP_URL);
+  const missing = missingSettings();
+  const ready = missing.length === 0;
 
   return (
     <>
@@ -35,13 +36,26 @@ export default async function SmsPage() {
         <p className="font-semibold" data-testid="sms-state">
           {on ? t.sms.on : t.sms.off}
         </p>
-        {!ready && <p className="text-sm text-destructive">{t.sms.notSetUp}</p>}
-        <ActionForm
-          key={String(on)}
-          action={setSms.bind(null, !on)}
-          submit={on ? t.sms.turnOff : t.sms.turnOn}
-          variant={on ? "outline" : "default"}
-        />
+        {!ready && (
+          <div className="grid gap-1 text-sm text-destructive">
+            <p>{t.sms.notSetUp}</p>
+            <p>{t.sms.missing}</p>
+            <ul className="break-all font-mono" data-testid="sms-missing">
+              {missing.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {/* Turning it on would do nothing until the phone is connected. */}
+        {(ready || on) && (
+          <ActionForm
+            key={String(on)}
+            action={setSms.bind(null, !on)}
+            submit={on ? t.sms.turnOff : t.sms.turnOn}
+            variant={on ? "outline" : "default"}
+          />
+        )}
       </section>
 
       {ready && (

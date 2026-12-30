@@ -8,7 +8,7 @@ if (!/\/\/(127\.0\.0\.1|localhost)[:/]/.test(url ?? "")) {
 }
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
 
-test("the owner turns SMS reminders on and off; strangers cannot start a round", async ({ page, request }) => {
+test("SMS cannot be switched on before the phone is connected; strangers cannot start a round", async ({ page, request }) => {
   const email = `sms-${randomUUID().slice(0, 8)}@example.test`;
   const password = randomUUID();
   const user = await admin.auth.admin.createUser({ email, password, email_confirm: true });
@@ -29,10 +29,9 @@ test("the owner turns SMS reminders on and off; strangers cannot start a round",
   await page.goto("/reminders");
   await page.getByRole("link", { name: "Automatic SMS reminders" }).click();
   await expect(page.getByTestId("sms-state")).toHaveText("Sending is off.");
-  await page.getByRole("button", { name: "Turn sending on" }).click();
-  await expect(page.getByTestId("sms-state")).toHaveText("Sending is on.");
-  await page.getByRole("button", { name: "Turn sending off" }).click();
-  await expect(page.getByTestId("sms-state")).toHaveText("Sending is off.");
+  // With no phone connected it names what is missing and cannot be switched on.
+  await expect(page.getByTestId("sms-missing")).toContainText("SMS_GATEWAY_USERNAME");
+  await expect(page.getByRole("button", { name: "Turn sending on" })).toHaveCount(0);
 
   // Back returns to where we came from, and Home has no Back button.
   const back = page.getByRole("button", { name: "Back", exact: true });

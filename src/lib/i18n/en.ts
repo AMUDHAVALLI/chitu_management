@@ -330,6 +330,7 @@ export const t = {
     turnOn: "Turn sending on",
     turnOff: "Turn sending off",
     notSetUp: "The phone is not connected yet. See the user guide.",
+    missing: "Add these in Vercel (Settings, Environment Variables), then redeploy:",
     testTitle: "Test your phone",
     testNote: "Sends one test SMS through your phone to the number you type.",
     testSend: "Send test SMS",
