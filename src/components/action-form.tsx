@@ -28,12 +28,12 @@ export function ActionForm({ action, submit, variant = "default", children }: Pr
     >
       {children}
       {state.error && (
-        <p role="alert" className="text-sm font-medium text-destructive">
+        <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-destructive">
           {state.error}
         </p>
       )}
       {state.ok && !pending && (
-        <p role="status" className="text-sm font-medium text-green-700">
+        <p role="status" className="rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800">
           {t.common.saved}
         </p>
       )}

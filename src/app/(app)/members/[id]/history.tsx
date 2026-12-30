@@ -1,3 +1,5 @@
+import { Banknote, HandCoins, ReceiptText, Trophy } from "lucide-react";
+import { SectionTitle } from "@/components/section-title";
 import Link from "next/link";
 import { ReceiptList } from "@/components/receipt-list";
 import { StatusBadge } from "@/components/status-badge";
@@ -91,7 +93,7 @@ export async function MemberHistory({
         {t.member.record}
       </Link>
 
-      <h2 className="text-lg font-semibold">{t.member.wins}</h2>
+      <SectionTitle icon={Trophy}>{t.member.wins}</SectionTitle>
       {wins.length === 0 && <p className="text-muted-foreground">{t.member.noWins}</p>}
       <ul className="grid gap-2" data-testid="wins">
         {wins.map(({ month, bill }) => (
@@ -104,7 +106,7 @@ export async function MemberHistory({
         ))}
       </ul>
 
-      <h2 className="text-lg font-semibold">{t.member.dues}</h2>
+      <SectionTitle icon={ReceiptText}>{t.member.dues}</SectionTitle>
       {open.length === 0 ? (
         <p className="text-muted-foreground">{t.member.noDues}</p>
       ) : (
@@ -117,13 +119,13 @@ export async function MemberHistory({
         </details>
       )}
 
-      <h2 className="text-lg font-semibold">{t.money.receipts}</h2>
+      <SectionTitle icon={HandCoins}>{t.money.receipts}</SectionTitle>
       {receipts.length === 0 && <p className="text-muted-foreground">{t.money.noReceipts}</p>}
       <ReceiptList rows={receipts} />
 
       {payouts.length > 0 && (
         <>
-          <h2 className="text-lg font-semibold">{t.member.payouts}</h2>
+          <SectionTitle icon={Banknote}>{t.member.payouts}</SectionTitle>
           <ReceiptList
             rows={payouts}
           />

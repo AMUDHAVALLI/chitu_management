@@ -32,7 +32,7 @@ export function MonthGrid({ months, seats, bills }: { months: Month[]; seats: Se
   ];
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-2xl border bg-card p-2 shadow-sm">
       <table className="border-collapse text-sm">
         <thead>
           <tr>

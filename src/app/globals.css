@@ -155,3 +155,31 @@
     letter-spacing: -0.015em;
   }
 }
+
+/* Fold-away sections read as tappable rows, with an arrow that turns. */
+@layer base {
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.25rem;
+    border-right: 2px solid var(--primary);
+    border-bottom: 2px solid var(--primary);
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+  }
+  details[open] > summary::after {
+    transform: rotate(225deg);
+  }
+}

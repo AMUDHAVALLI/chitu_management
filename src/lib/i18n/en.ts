@@ -85,6 +85,7 @@ export const t = {
     deleteConfirm: "I want to delete this group and its seats",
     seatsFilled: (filled: number, total: number) => `${filled} of ${total} seats filled`,
     months: (count: number) => `${count} months`,
+    progressLabel: "Auctions held",
   },
   seats: {
     title: "Seats",

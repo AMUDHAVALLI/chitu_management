@@ -1,3 +1,5 @@
+import { CalendarDays, Clock, Percent, UserRound } from "lucide-react";
+import { SectionTitle } from "@/components/section-title";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,10 +11,20 @@ import { t } from "@/lib/i18n/en";
 import { createClient } from "@/lib/supabase/server";
 
 /** A plain GET form: the browser downloads whatever the report address returns. */
-function ReportForm({ kind, title, children }: { kind: string; title: string; children?: React.ReactNode }) {
+function ReportForm({
+  kind,
+  title,
+  icon,
+  children,
+}: {
+  kind: string;
+  title: string;
+  icon: typeof Clock;
+  children?: React.ReactNode;
+}) {
   return (
     <form action={`/api/reports/${kind}`} className="grid gap-2 panel" data-testid={`report-${kind}`}>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <SectionTitle icon={icon}>{title}</SectionTitle>
       {children}
       <div className="grid grid-cols-2 gap-2">
         <Button type="submit" name="format" value="pdf">
@@ -40,7 +52,7 @@ export default async function ReportsPage() {
     <>
       <h1 className="text-2xl font-bold">{t.reports.title}</h1>
 
-      <ReportForm kind="pending" title={t.reports.pending}>
+      <ReportForm icon={Clock} kind="pending" title={t.reports.pending}>
         <Field label={t.collect.group}>
           <NativeSelect name="group">
             <option value="">{t.collect.allGroups}</option>
@@ -54,7 +66,7 @@ export default async function ReportsPage() {
       </ReportForm>
 
       {months.length > 0 && (
-        <ReportForm kind="month" title={t.reports.month_statement}>
+        <ReportForm icon={CalendarDays} kind="month" title={t.reports.month_statement}>
           <Field label={t.reports.month}>
             <NativeSelect name="month">
               {months.map((m) => (
@@ -67,7 +79,7 @@ export default async function ReportsPage() {
         </ReportForm>
       )}
 
-      <ReportForm kind="commission" title={t.reports.commission}>
+      <ReportForm icon={Percent} kind="commission" title={t.reports.commission}>
         <div className="grid grid-cols-2 gap-2">
           <Field label={t.reports.from}>
             <Input name="from" type="month" />
@@ -79,7 +91,7 @@ export default async function ReportsPage() {
       </ReportForm>
 
       {members.length > 0 && (
-        <ReportForm kind="member" title={t.reports.member}>
+        <ReportForm icon={UserRound} kind="member" title={t.reports.member}>
           <Field label={t.seats.member}>
             <NativeSelect name="member">
               {members.map((m) => (

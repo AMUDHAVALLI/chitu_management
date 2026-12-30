@@ -1,3 +1,7 @@
+import { PartyPopper, Phone } from "lucide-react";
+import { Avatar } from "@/components/avatar";
+import { Empty } from "@/components/empty";
+import { Hero } from "@/components/hero";
 import Link from "next/link";
 import { Field } from "@/components/field";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +33,12 @@ export default async function PendingPage({ searchParams }: PageProps<"/pending"
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.pending.title}</h1>
+      <Hero title={t.pending.title}>
+        <p data-testid="pending-total">
+          <span className="block text-sm opacity-80">{t.pending.total}:</span>{" "}
+          <strong className="text-4xl tabular-nums">{formatINR(sum(payers, (p) => p.totalPaise))}</strong>
+        </p>
+      </Hero>
       <form className="grid gap-2">
         <Field label={t.collect.group}>
           <NativeSelect name="group" defaultValue={groupId}>
@@ -46,22 +55,22 @@ export default async function PendingPage({ searchParams }: PageProps<"/pending"
         </Button>
       </form>
 
-      <p data-testid="pending-total">
-        {t.pending.total}: <strong>{formatINR(sum(payers, (p) => p.totalPaise))}</strong>
-      </p>
-      {payers.length === 0 && <p className="text-muted-foreground">{t.pending.none}</p>}
+
+      {payers.length === 0 && <Empty icon={PartyPopper}>{t.pending.none}</Empty>}
 
       <ul className="grid gap-2">
         {payers.map((payer) => (
           <li key={payer.id} className="grid gap-1 panel" data-testid="payer">
-            <p className="flex justify-between gap-2 font-semibold">
-              <Link href={`/collect/${payer.id}`} className="underline">
+            <p className="flex items-center gap-3 font-semibold">
+              <Avatar name={payer.name} />
+              <Link href={`/collect/${payer.id}`} className="min-w-0 flex-1 truncate text-primary">
                 {payer.name}
               </Link>
-              <span>{formatINR(payer.totalPaise)}</span>
+              <span className="text-lg text-rose-700 tabular-nums">{formatINR(payer.totalPaise)}</span>
             </p>
             {phones.get(payer.id) && (
-              <a href={`tel:${phones.get(payer.id)}`} className="text-sm underline">
+              <a href={`tel:${phones.get(payer.id)}`} className="flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary">
+                <Phone aria-hidden="true" className="size-4" />
                 {t.pending.call} {phones.get(payer.id)}
               </a>
             )}

@@ -1,3 +1,6 @@
+import { MessageCircle, PartyPopper } from "lucide-react";
+import { Avatar } from "@/components/avatar";
+import { Empty } from "@/components/empty";
 import { ActionForm } from "@/components/action-form";
 import { buttonVariants } from "@/components/ui/button";
 import { appUrl } from "@/lib/app-url";
@@ -34,7 +37,7 @@ export default async function RemindersPage() {
     <>
       <h1 className="text-2xl font-bold">{t.reminders.title}</h1>
       <p>{t.reminders.note}</p>
-      {payers.length === 0 && <p className="text-muted-foreground">{t.pending.none}</p>}
+      {payers.length === 0 && <Empty icon={PartyPopper}>{t.pending.none}</Empty>}
       {missing.length > 0 && (
         <ActionForm action={createLinks.bind(null, missing)} submit={t.reminders.prepare(missing.length)} />
       )}
@@ -52,9 +55,10 @@ export default async function RemindersPage() {
           });
           return (
             <li key={payer.id} className="grid gap-2 panel" data-testid="reminder">
-              <p className="flex justify-between gap-2 font-semibold">
-                <span>{payer.name}</span>
-                <span>{formatINR(payer.totalPaise)}</span>
+              <p className="flex items-center gap-3 font-semibold">
+                <Avatar name={payer.name} />
+                <span className="min-w-0 flex-1 truncate">{payer.name}</span>
+                <span className="text-lg tabular-nums">{formatINR(payer.totalPaise)}</span>
               </p>
               {token && (
                 <>
@@ -69,8 +73,9 @@ export default async function RemindersPage() {
                       href={whatsappLink(phone, message)}
                       target="_blank"
                       rel="noreferrer"
-                      className={cn(buttonVariants())}
+                      className={cn(buttonVariants(), "bg-green-700 hover:bg-green-800")}
                     >
+                      <MessageCircle aria-hidden="true" className="size-5" />
                       {t.reminders.send}
                     </a>
                   ) : (

@@ -1,3 +1,5 @@
+import { PartyPopper } from "lucide-react";
+import { Empty } from "@/components/empty";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
@@ -86,7 +88,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
         {t.money.collected}: <strong>{formatINR(sum(found, (b) => b.paid_paise))}</strong>, {t.money.pending}:{" "}
         <strong>{formatINR(sum(found, (b) => b.balance_paise))}</strong>
       </p>
-      {bills.length === 0 && <p className="text-muted-foreground">{t.collect.none}</p>}
+      {bills.length === 0 && <Empty icon={PartyPopper}>{t.collect.none}</Empty>}
 
       <ul className="grid gap-3">
         {bills.slice(0, SHOWN).map((bill) => (
@@ -120,7 +122,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
                   <input type="hidden" name={`bill:${bill.id}`} value={paiseToInput(bill.balance_paise)} />
                 </ActionForm>
                 <details>
-                  <summary className="cursor-pointer py-1 text-sm font-medium underline">{t.collect.part}</summary>
+                  <summary className="cursor-pointer py-1 text-sm font-semibold text-primary">{t.collect.part}</summary>
                   <div className="pt-2">
                     <ActionForm key={`part-${bill.paid_paise}`} action={recordReceipt} submit={t.collect.savePart} variant="outline">
                       <input type="hidden" name="requestId" value={randomUUID()} />
@@ -143,7 +145,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
                 </details>
               </>
             )}
-            <Link href={`/collect/${bill.payer_id}`} className="text-sm font-medium underline">
+            <Link href={`/collect/${bill.payer_id}`} className="text-sm font-semibold text-primary">
               {t.collect.allBills}
             </Link>
           </li>

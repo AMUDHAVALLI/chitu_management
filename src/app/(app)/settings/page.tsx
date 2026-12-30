@@ -1,3 +1,5 @@
+import { DatabaseBackup, FileSpreadsheet, History, MessageCircle, UserPlus } from "lucide-react";
+import { SectionTitle } from "@/components/section-title";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
@@ -26,14 +28,22 @@ export default async function SettingsPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">{t.nav.users}</h1>
-      <Link href="/settings/import" className="block py-2 font-medium underline">
-        {t.import.title}
-      </Link>
-      <Link href="/settings/log" className="block py-2 font-medium underline">
-        {t.log.title}
-      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { href: "/settings/import" as const, label: t.import.title, icon: FileSpreadsheet },
+          { href: "/settings/log" as const, label: t.log.title, icon: History },
+        ].map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className="panel grid justify-items-center gap-2 text-center text-sm font-semibold">
+            <span className="rounded-full bg-secondary p-3 text-primary">
+              <Icon aria-hidden="true" className="size-6" />
+            </span>
+            {label}
+          </Link>
+        ))}
+      </div>
+
       <section className="grid gap-2 panel">
-        <h2 className="text-lg font-semibold">{t.settingsForm.title}</h2>
+        <SectionTitle icon={MessageCircle}>{t.settingsForm.title}</SectionTitle>
         <ActionForm action={saveMessageSettings} submit={t.common.save}>
           <Field label={t.settingsForm.upiId}>
             <Input name="upiId" defaultValue={settings.data.upi_id} autoCapitalize="none" />
@@ -83,7 +93,7 @@ export default async function SettingsPage() {
       </ul>
 
       <section className="grid gap-2 panel">
-        <h2 className="text-lg font-semibold">{t.backup.title}</h2>
+        <SectionTitle icon={DatabaseBackup}>{t.backup.title}</SectionTitle>
         <p className="text-sm">{t.backup.warning}</p>
         <a href="/api/backup" download className={cn(buttonVariants())}>
           {t.backup.download}
@@ -91,7 +101,7 @@ export default async function SettingsPage() {
       </section>
 
       <section className="grid gap-2 panel">
-        <h2 className="text-lg font-semibold">{t.users.addCollector}</h2>
+        <SectionTitle icon={UserPlus}>{t.users.addCollector}</SectionTitle>
         <ActionForm action={addCollector} submit={t.users.addCollector}>
           <Field label={t.members.name}>
             <Input name="name" required />

@@ -1,3 +1,6 @@
+import { Armchair, Phone } from "lucide-react";
+import { Hero } from "@/components/hero";
+import { SectionTitle } from "@/components/section-title";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
@@ -30,14 +33,16 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{member.name}</h1>
-      {member.phone && (
-        <a className="underline" href={`tel:${member.phone}`}>
-          {member.phone}
-        </a>
-      )}
+      <Hero title={member.name}>
+        {member.phone && (
+          <a className="flex w-fit items-center gap-2 rounded-full bg-white/20 px-4 py-2 font-semibold" href={`tel:${member.phone}`}>
+            <Phone aria-hidden="true" className="size-4" />
+            {member.phone}
+          </a>
+        )}
+      </Hero>
 
-      <h2 className="text-lg font-semibold">{t.members.seats}</h2>
+      <SectionTitle icon={Armchair}>{t.members.seats}</SectionTitle>
       {seats.length === 0 && <p className="text-muted-foreground">{t.members.noSeats}</p>}
       <ul className="grid gap-2">
         {seats.map((seat) => (

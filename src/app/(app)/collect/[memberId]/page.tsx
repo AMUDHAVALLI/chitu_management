@@ -1,3 +1,6 @@
+import { HandCoins } from "lucide-react";
+import { Hero } from "@/components/hero";
+import { SectionTitle } from "@/components/section-title";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { ReceiptList } from "@/components/receipt-list";
@@ -24,10 +27,12 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{member.name}</h1>
-      <p data-testid="member-balance">
-        {t.money.pending}: <strong>{formatINR(sum(open, (b) => b.balance_paise))}</strong>
-      </p>
+      <Hero title={member.name}>
+        <p data-testid="member-balance">
+          <span className="block text-sm opacity-80">{t.money.pending}:</span>{" "}
+          <strong className="text-4xl tabular-nums">{formatINR(sum(open, (b) => b.balance_paise))}</strong>
+        </p>
+      </Hero>
 
       {open.length > 0 && (
         <section className="grid gap-2 panel">
@@ -46,7 +51,7 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
         </section>
       )}
 
-      <h2 className="text-lg font-semibold">{t.money.receipts}</h2>
+      <SectionTitle icon={HandCoins}>{t.money.receipts}</SectionTitle>
       {history.length === 0 && <p className="text-muted-foreground">{t.money.noReceipts}</p>}
       <ReceiptList
         rows={history}

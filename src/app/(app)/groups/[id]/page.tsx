@@ -1,8 +1,11 @@
+import { Armchair, CalendarDays, Gavel, Percent, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
-import { Badge } from "@/components/ui/badge";
+import { Empty } from "@/components/empty";
+import { Bar, Hero, HeroStat } from "@/components/hero";
+import { SectionTitle } from "@/components/section-title";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -60,15 +63,18 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{group.name}</h1>
-        <Badge variant="secondary">{t.groups.status[group.status]}</Badge>
-      </div>
-      <p className="text-muted-foreground">
-        {formatINR(group.chit_value_paise)}, {t.groups.months(group.seat_count)},{" "}
-        {formatMonth(group.start_month)}, {t.groups.dueDay}: {group.due_day}
-      </p>
-      {isOwner && <p>{t.groups.seatsFilled(filled, group.seat_count)}</p>}
+      <Hero
+        title={group.name}
+        eyebrow={`${formatMonth(group.start_month)}, ${t.groups.dueDay}: ${group.due_day}`}
+        badge={t.groups.status[group.status]}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <HeroStat label={t.groups.chitValue} value={formatINR(group.chit_value_paise)} />
+          <HeroStat label={t.groups.progressLabel} value={t.dashboard.progress(months.length, group.seat_count)} />
+        </div>
+        <Bar value={months.length} max={group.seat_count} />
+        {isOwner && <p className="text-sm">{t.groups.seatsFilled(filled, group.seat_count)}</p>}
+      </Hero>
 
       {isOwner && months.length < group.seat_count && (
         <Link href={`/groups/${group.id}/auction`} className={buttonVariants()}>
@@ -76,15 +82,15 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
         </Link>
       )}
 
-      <h2 className="text-lg font-semibold">{t.month.grid}</h2>
+      <SectionTitle icon={CalendarDays}>{t.month.grid}</SectionTitle>
       {months.length === 0 ? (
-        <p className="text-muted-foreground">{t.month.noMonths}</p>
+        <Empty icon={Gavel}>{t.month.noMonths}</Empty>
       ) : (
         <>
-          <p data-testid="group-totals">
+          <p className="panel text-sm" data-testid="group-totals">
             {t.money.billed}: <strong>{formatINR(sum(bills, (b) => b.amount_paise))}</strong>,{" "}
-            {t.money.collected}: <strong>{formatINR(sum(bills, (b) => b.paid_paise))}</strong>,{" "}
-            {t.money.pending}: <strong>{formatINR(sum(bills, (b) => b.balance_paise))}</strong>
+            {t.money.collected}: <strong className="text-green-700">{formatINR(sum(bills, (b) => b.paid_paise))}</strong>,{" "}
+            {t.money.pending}: <strong className="text-rose-700">{formatINR(sum(bills, (b) => b.balance_paise))}</strong>
           </p>
           <MonthGrid months={months} seats={seats} bills={bills} />
         </>
@@ -105,7 +111,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
 
       {isOwner && filled < group.seat_count && (
         <section className="grid gap-2 panel">
-          <h2 className="text-lg font-semibold">{t.seats.quickAdd}</h2>
+          <SectionTitle icon={UserPlus}>{t.seats.quickAdd}</SectionTitle>
           <ActionForm action={assignSeats} submit={t.common.add}>
             <input type="hidden" name="groupId" value={group.id} />
             <Field label={t.seats.member}>
@@ -121,18 +127,30 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
         </section>
       )}
 
-      <h2 className="text-lg font-semibold">{t.seats.title}</h2>
+      <SectionTitle icon={Armchair}>{t.seats.title}</SectionTitle>
       <ul className="grid gap-2">
         {seats.map((seat) => {
+          const holder = seat.member_id ? memberName.get(seat.member_id)! : t.seats.empty;
+          const details = [
+            seat.collected_through && `${t.seats.paidThrough}: ${memberName.get(seat.collected_through)}`,
+            isOwner && seat.collector_id && `${t.seats.collector}: ${collectorName.get(seat.collector_id)}`,
+            group.company_seat_id === seat.id && t.groups.companySeat,
+          ].filter(Boolean);
           const summary = (
-            <>
-              <span className="font-medium">{t.seats.seat(seat.seat_number)}</span>{" "}
-              {seat.member_id ? memberName.get(seat.member_id) : t.seats.empty}
-              {seat.collected_through &&
-                `, ${t.seats.paidThrough}: ${memberName.get(seat.collected_through)}`}
-              {isOwner && seat.collector_id && `, ${t.seats.collector}: ${collectorName.get(seat.collector_id)}`}
-              {group.company_seat_id === seat.id && ` (${t.groups.companySeat})`}
-            </>
+            <span className="flex min-w-0 flex-1 items-center gap-3">
+              <span
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full font-bold ${
+                  seat.member_id ? "bg-secondary text-primary" : "border border-dashed text-muted-foreground"
+                }`}
+              >
+                <span className="sr-only">{t.seats.seat(seat.seat_number)}</span>
+                <span aria-hidden="true">{seat.seat_number}</span>
+              </span>
+              <span className="min-w-0">
+                <span className={`block truncate ${seat.member_id ? "font-semibold" : "text-muted-foreground"}`}>{holder}</span>
+                {details.length > 0 && <span className="block text-sm text-muted-foreground">{details.join(", ")}</span>}
+              </span>
+            </span>
           );
           return (
             <li key={seat.id} className="panel" data-testid={`seat-${seat.seat_number}`}>
@@ -188,7 +206,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
       {isOwner && (
         <>
           <section className="grid gap-2 panel">
-            <h2 className="text-lg font-semibold">{t.rates.title}</h2>
+            <SectionTitle icon={Percent}>{t.rates.title}</SectionTitle>
             {rates.map((rate) => (
               <div key={rate.id} className="grid gap-2">
                 <p>{t.rates.row(formatPercent(rate.rate_bps), rate.from_month_number)}</p>

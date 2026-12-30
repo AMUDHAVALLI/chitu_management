@@ -1,3 +1,4 @@
+import { Banknote, ChevronLeft, ReceiptText } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +10,8 @@ import { PaymentFields } from "@/components/payment-fields";
 import { ReasonForm } from "@/components/reason-form";
 import { ReceiptList } from "@/components/receipt-list";
 import { StatusBadge } from "@/components/status-badge";
-import { Badge } from "@/components/ui/badge";
+import { Bar, Hero, HeroStat } from "@/components/hero";
+import { SectionTitle } from "@/components/section-title";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requireUser } from "@/lib/auth";
@@ -59,15 +61,20 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
 
   return (
     <>
-      <Link href={`/groups/${group.data.id}`} className="underline">
+      <Link href={`/groups/${group.data.id}`} className="flex items-center gap-1 font-semibold text-primary">
+        <ChevronLeft aria-hidden="true" className="size-5" />
         {group.data.name}
       </Link>
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">
-          {t.month.heading(month.month_number, formatMonth(month.month_date))}
-        </h1>
-        <Badge variant="secondary">{open ? t.month.open : t.month.closed}</Badge>
-      </div>
+      <Hero
+        title={t.month.heading(month.month_number, formatMonth(month.month_date))}
+        badge={open ? t.month.open : t.month.closed}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <HeroStat label={t.preview.payout} value={formatINR(month.payout_paise)} />
+          <HeroStat label={t.preview.due} value={formatINR(month.due_paise)} />
+        </div>
+        <Bar value={sum(bills, (b) => b.paid_paise)} max={sum(bills, (b) => b.amount_paise)} />
+      </Hero>
 
       {month.source === "import" && (
         <p className="rounded-lg bg-amber-100 p-3 text-sm">
@@ -101,7 +108,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
       </section>
 
       <section className="grid gap-2 panel">
-        <h2 className="text-lg font-semibold">{t.month.bills}</h2>
+        <SectionTitle icon={ReceiptText}>{t.month.bills}</SectionTitle>
         <p data-testid="month-totals">
           {t.money.collected}: <strong>{formatINR(sum(bills, (b) => b.paid_paise))}</strong>,{" "}
           {t.money.pending}: <strong>{formatINR(sum(bills, (b) => b.balance_paise))}</strong>
@@ -109,10 +116,10 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
         <Link href={`/collect?group=${group.data.id}`} className={cn(buttonVariants({ variant: "outline" }))}>
           {t.month.collect}
         </Link>
-        <ul className="grid gap-1">
+        <ul className="grid divide-y">
           {bills.map((bill) => (
-            <li key={bill.id} className="flex items-center justify-between gap-2">
-              <Link href={`/collect/${bill.payer_id}`} className="truncate underline">
+            <li key={bill.id} className="flex items-center justify-between gap-2 py-2">
+              <Link href={`/collect/${bill.payer_id}`} className="truncate py-1 font-medium">
                 {bill.seat_number}. {bill.member_name}
               </Link>
               <StatusBadge status={bill.status} />
@@ -124,7 +131,7 @@ export default async function MonthPage({ params }: PageProps<"/months/[id]">) {
       {isOwner && (
         <>
           <section className="grid gap-3 panel">
-            <h2 className="text-lg font-semibold">{t.month.payouts}</h2>
+            <SectionTitle icon={Banknote}>{t.month.payouts}</SectionTitle>
             <p data-testid="payout-totals">
               {t.month.paidOut}: <strong>{formatINR(paidOut)}</strong>, {t.month.leftToPay}:{" "}
               <strong>{formatINR(left)}</strong>
