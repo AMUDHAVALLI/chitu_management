@@ -36,9 +36,15 @@ const money = (label: string) => col(label, "money", 14);
 const add = <T>(rows: T[], value: (row: T) => number) => rows.reduce((s, r) => s + value(r), 0);
 const r = t.reports;
 
-export function pendingReport(bills: StatementBill[], phones: Map<string, string | null>, today: string): Report {
+export function pendingReport(
+  bills: StatementBill[],
+  phones: Map<string, string | null>,
+  codes: Map<string, string>,
+  today: string,
+): Report {
   const rows = pendingByPayer(bills).flatMap((payer) =>
     payer.bills.map((b) => [
+      codes.get(payer.id) ?? "",
       payer.name,
       phones.get(payer.id) ?? "",
       b.member_name,
@@ -61,12 +67,12 @@ export function pendingReport(bills: StatementBill[], phones: Map<string, string
       {
         heading: r.pending,
         columns: [
-          col(r.payer, "text", 20), col(t.members.phone), col(t.seats.member, "text", 20), col(t.collect.group, "text", 18),
+          col(t.members.id, "text", 9), col(r.payer, "text", 20), col(t.members.phone), col(t.seats.member, "text", 20), col(t.collect.group, "text", 18),
           col(r.seat, "number", 6), col(r.month, "text", 10), col(t.month.due, "text", 12),
           money(t.money.billed), money(t.money.paid), money(t.money.pending),
         ],
         rows,
-        total: [r.total, null, null, null, null, null, null,
+        total: [r.total, null, null, null, null, null, null, null,
           add(open, (b) => b.amount_paise), add(open, (b) => b.paid_paise), total],
       },
     ],
@@ -142,7 +148,7 @@ export function commissionReport(
 }
 
 export function memberReport(
-  member: { id: string; name: string },
+  member: { id: string; member_no: number; name: string },
   bills: StatementBill[],
   payments: { paid_on: string; mode: string; reference: string | null; bill_id: string; amount_paise: number }[],
   wins: { group_name: string; seat_number: number; month_date: string; payout_paise: number }[],
@@ -156,7 +162,7 @@ export function memberReport(
   const paid = add(payments, (p) => p.amount_paise);
   return {
     title: r.member,
-    subtitle: `${member.name}, ${r.asOn(formatDate(today))}`,
+    subtitle: `${member.name} (${t.members.code(member.member_no)}), ${r.asOn(formatDate(today))}`,
     summary: [
       { label: t.member.balance, value: add(own, (b) => b.balance_paise), type: "money" },
       ...(others.length

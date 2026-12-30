@@ -108,6 +108,12 @@ then turn sending on. The list there shows who was sent a message and which ones
 - Mark payments as received as they come in, or those people are reminded again.
 - A message with the link is usually 2 SMS. Personal SIMs allow about 100 SMS a day.
 
+## Member ID
+
+Every member gets an ID such as M001 automatically. It stays the same in every group, never
+changes and is never used again. Seat numbers belong to a group; the ID belongs to the person.
+You can search by it under Members and Collect.
+
 ## For collectors
 
 You see only the seats given to you.

@@ -23,7 +23,7 @@ async function sheetRows(file: Buffer, index = 0) {
 }
 
 describe("pending list report", () => {
-  const report = pendingReport(bills, new Map([["a", "9000000000"]]), "2026-02-01");
+  const report = pendingReport(bills, new Map([["a", "9000000000"]]), new Map([["a", "M001"]]), "2026-02-01");
 
   it("totals what is pending", () => {
     expect(report.summary[0].value).toBe(18400050);
@@ -45,7 +45,7 @@ describe("pending list report", () => {
 
 describe("member statement", () => {
   const report = memberReport(
-    { id: "a", name: "Asha" },
+    { id: "a", member_no: 1, name: "Asha" },
     bills,
     [{ paid_on: "2026-01-05", mode: "imported", reference: null, bill_id: "1", amount_paise: 500000 }],
     [{ group_name: "2 lakh", seat_number: 1, month_date: "2026-01-01", payout_paise: 18150000 }],

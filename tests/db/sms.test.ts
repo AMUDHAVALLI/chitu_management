@@ -13,6 +13,10 @@ let config: GatewayConfig;
 let owner: Client;
 let collector: Client;
 const members: Record<string, string> = {};
+// Fresh numbers each run, so members left over from an earlier run are not counted.
+const phone = () => `9${String(Math.floor(Math.random() * 1e9)).padStart(9, "0")}`;
+const owes = phone();
+const pays = phone();
 
 const morning = new Date("2026-04-30T09:00:00+05:30");
 const evening = new Date("2026-04-30T20:00:00+05:30");
@@ -58,8 +62,8 @@ beforeAll(async () => {
   const tag = randomUUID().slice(0, 6);
   const added = must(
     await owner.from("members").insert([
-      { name: `Owes ${tag}`, phone: "9000000001" },
-      { name: `Pays ${tag}`, phone: "9000000002" },
+      { name: `Owes ${tag}`, phone: owes },
+      { name: `Pays ${tag}`, phone: pays },
       { name: `Silent ${tag}`, phone: "" },
     ]).select("id, name"),
   );
@@ -93,7 +97,7 @@ describe("automatic SMS reminders", () => {
     must(await owner.from("settings").update({ sms_enabled: true }).eq("only_row", true).select("id"));
     await run(morning);
     const texts = sent.map((m) => ({ to: read(m.phoneNumbers[0]), text: read(m.textMessage.text) }));
-    const mine = texts.filter((m) => ["+919000000001", "+919000000002"].includes(m.to));
+    const mine = texts.filter((m) => [`+91${owes}`, `+91${pays}`].includes(m.to));
     expect(mine).toHaveLength(2);
     expect(mine[0].text).toContain("Rs 14,000");
     expect(mine[0].text).toMatch(/https:\/\/chit\.example\/bill\/[A-Za-z0-9_-]{43}$/);

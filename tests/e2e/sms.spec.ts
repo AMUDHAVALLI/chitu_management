@@ -33,4 +33,11 @@ test("the owner turns SMS reminders on and off; strangers cannot start a round",
   await expect(page.getByTestId("sms-state")).toHaveText("Sending is on.");
   await page.getByRole("button", { name: "Turn sending off" }).click();
   await expect(page.getByTestId("sms-state")).toHaveText("Sending is off.");
+
+  // Back returns to where we came from, and Home has no Back button.
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  await back.click();
+  await expect(page).toHaveURL(/\/reminders$/);
+  await page.goto("/dashboard");
+  await expect(back).toHaveCount(0);
 });

@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { requireUser } from "@/lib/auth";
 import { fetchBills, sum } from "@/lib/bills";
 import { formatINR, paiseToInput } from "@/lib/calc/money";
+import { fetchAll } from "@/lib/fetch-all";
 import { formatMonth, todayIST } from "@/lib/dates";
 import { t } from "@/lib/i18n/en";
 import { createClient } from "@/lib/supabase/server";
@@ -31,17 +32,19 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
   const mode = one(params.mode) === "gpay" ? "gpay" : one(params.mode) === "bank" ? "bank" : "cash";
 
   const supabase = await createClient();
-  const [groups, all] = await Promise.all([
+  const [groups, all, members] = await Promise.all([
     supabase.from("groups").select("id, name").order("name"),
     fetchBills(supabase, { groupId: groupId || undefined }),
+    fetchAll((a, b) => supabase.from("members").select("id, member_no").order("id").range(a, b)),
   ]);
 
+  const codes = new Map(members.map((m) => [m.id, t.members.code(m.member_no)]));
   const months = [...new Set(all.map((b) => b.month_date.slice(0, 7)))].sort().reverse();
   // Totals and counts cover the chosen group, month and search, whatever status is listed.
   const found = all.filter(
     (b) =>
       (!month || b.month_date.startsWith(month)) &&
-      (!search || `${b.member_name} ${b.payer_name}`.toLowerCase().includes(search)),
+      (!search || `${b.member_name} ${b.payer_name} ${codes.get(b.member_id)} ${codes.get(b.payer_id)}`.toLowerCase().includes(search)),
   );
   const inStatus = (wanted: string) =>
     found.filter((b) =>
@@ -129,6 +132,7 @@ export default async function CollectPage({ searchParams }: PageProps<"/collect"
               <Avatar name={bill.member_name} />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{bill.member_name}</p>
+                <p className="text-xs text-muted-foreground">{codes.get(bill.member_id)}</p>
                 <p className="text-sm text-muted-foreground">
                   {bill.group_name}, {t.seats.seat(bill.seat_number)}, {formatMonth(bill.month_date)}
                   {bill.payer_id !== bill.member_id && `, ${t.collect.via(bill.payer_name)}`}

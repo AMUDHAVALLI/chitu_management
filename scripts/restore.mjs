@@ -36,9 +36,12 @@ try {
   // Triggers and foreign keys are off while the rows go back exactly as they were.
   await db.query("set local session_replication_role = replica");
   await db.query("delete from public.settings");
+  // Backups made before these columns existed do not carry them.
+  (backup.tables.members ?? []).forEach((row, i) => (row.member_no ??= i + 1));
+  for (const row of backup.tables.settings ?? []) row.sms_enabled ??= false;
   for (const [table, rows] of Object.entries(backup.tables)) {
     if (!/^[a-z_]+$/.test(table)) throw new Error(`Unexpected table ${table}`);
-    const identity = table === "change_log" ? "overriding system value" : "";
+    const identity = table === "change_log" || table === "members" ? "overriding system value" : "";
     await db.query(
       `insert into public.${table} ${identity} select * from jsonb_populate_recordset(null::public.${table}, $1::jsonb)`,
       [JSON.stringify(rows)],
@@ -46,6 +49,10 @@ try {
   }
   await db.query(
     "select setval(pg_get_serial_sequence('public.change_log', 'id'), coalesce(max(id), 1)) from public.change_log",
+  );
+
+  await db.query(
+    "select setval(pg_get_serial_sequence('public.members', 'member_no'), coalesce(max(member_no), 0) + 1, false) from public.members",
   );
 
   // Nothing is kept unless the counts and the money match the backup.

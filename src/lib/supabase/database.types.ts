@@ -131,14 +131,14 @@ isOneToOne: true
                   ]
                 },"members": {
                   Row: {
-                    "created_at": string,"id": string,"introduced_by": string | null,"name": string,"notes": string | null,"phone": string | null
+                    "created_at": string,"id": string,"introduced_by": string | null,"member_no": number,"name": string,"notes": string | null,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"introduced_by"?: string | null,"name": string,"notes"?: string | null,"phone"?: string | null
+                    "created_at"?: string,"id"?: string,"introduced_by"?: string | null,"member_no"?: never,"name": string,"notes"?: string | null,"phone"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"introduced_by"?: string | null,"name"?: string,"notes"?: string | null,"phone"?: string | null
+                    "created_at"?: string,"id"?: string,"introduced_by"?: string | null,"member_no"?: never,"name"?: string,"notes"?: string | null,"phone"?: string | null
                   }
                   Relationships: [
                     {

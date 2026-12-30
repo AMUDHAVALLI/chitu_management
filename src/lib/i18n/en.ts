@@ -9,6 +9,7 @@ export const t = {
     remove: "Remove",
     search: "Search",
     cancel: "Cancel",
+    back: "Back",
     none: "None",
     optional: "optional",
   },
@@ -48,6 +49,8 @@ export const t = {
     splitMismatch: "The split does not add up to the amount received.",
   },
   members: {
+    id: "Member ID",
+    code: (n: number) => `M${String(n).padStart(3, "0")}`,
     title: "Members",
     new: "Add member",
     name: "Name",
@@ -57,7 +60,7 @@ export const t = {
     empty: "No members found.",
     seats: "Seats",
     noSeats: "No seats yet.",
-    searchHint: "Name or mobile number",
+    searchHint: "Name, mobile or ID",
   },
   groups: {
     title: "Groups",

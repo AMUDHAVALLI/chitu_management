@@ -17,8 +17,11 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   const search = typeof q === "string" ? q.replace(/[,()%*\\"]/g, "").trim() : "";
 
   const supabase = await createClient();
-  let query = supabase.from("members").select("id, name, phone").order("name");
-  if (search) query = query.or(`name.ilike.%${search}%,phone.ilike.%${search}%`);
+  let query = supabase.from("members").select("id, member_no, name, phone").order("name");
+  // "M007", "007" and "7" all find member ID 7.
+  const id = /^m?0*(\d{1,6})$/i.exec(search)?.[1];
+  const byId = id ? `,member_no.eq.${id}` : "";
+  if (search) query = query.or(`name.ilike.%${search}%,phone.ilike.%${search}%${byId}`);
   const { data: members, error } = await query;
   if (error) throw new Error(error.message);
 
@@ -55,7 +58,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                 <Avatar name={member.name} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{member.name}</span>
-                  <span className="block text-sm text-muted-foreground">{member.phone}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[t.members.code(member.member_no), member.phone].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
                 <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
               </div>

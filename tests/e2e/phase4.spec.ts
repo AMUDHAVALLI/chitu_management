@@ -50,6 +50,12 @@ test("reminder, private bill page and reports", async ({ page, browser }) => {
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved");
 
+  // Each member has an ID number, and searching by it finds them.
+  const { data: row } = await admin.from("members").select("member_no").eq("name", payer).single();
+  const code = `M${String(row!.member_no).padStart(3, "0")}`;
+  await page.goto(`/members?q=${code}`);
+  await expect(page.getByRole("link", { name: new RegExp(payer) })).toContainText(code);
+
   await page.goto("/reminders");
   await page.getByRole("button", { name: /Prepare bill links/ }).click();
   const card = page.getByTestId("reminder").filter({ hasText: payer });

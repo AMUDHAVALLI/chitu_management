@@ -33,7 +33,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
   return (
     <>
-      <Hero title={member.name}>
+      <Hero title={member.name} eyebrow={`${t.members.id} ${t.members.code(member.member_no)}`}>
         {member.phone && (
           <a className="flex w-fit items-center gap-2 rounded-full bg-white/20 px-4 py-2 font-semibold" href={`tel:${member.phone}`}>
             <Phone aria-hidden="true" className="size-4" />

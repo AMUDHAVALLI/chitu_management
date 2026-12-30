@@ -18,7 +18,7 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
   const { memberId } = await params;
   const supabase = await createClient();
 
-  const { data: member } = await supabase.from("members").select("id, name").eq("id", memberId).maybeSingle();
+  const { data: member } = await supabase.from("members").select("id, member_no, name").eq("id", memberId).maybeSingle();
   if (!member) notFound();
 
   const bills = await fetchBills(supabase, { partyId: member.id });
@@ -27,7 +27,7 @@ export default async function MemberCollectPage({ params }: PageProps<"/collect/
 
   return (
     <>
-      <Hero title={member.name}>
+      <Hero title={member.name} eyebrow={`${t.members.id} ${t.members.code(member.member_no)}`}>
         <p data-testid="member-balance">
           <span className="block text-sm opacity-80">{t.money.pending}:</span>{" "}
           <strong className="text-4xl tabular-nums">{formatINR(sum(open, (b) => b.balance_paise))}</strong>

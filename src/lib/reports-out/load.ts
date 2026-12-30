@@ -1,6 +1,7 @@
 import "server-only";
 import { fetchBills, type Bill } from "@/lib/bills";
 import { todayIST } from "@/lib/dates";
+import { t } from "@/lib/i18n/en";
 import { fetchAll } from "@/lib/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { commissionReport, memberReport, monthReport, pendingReport, type Report } from "./model";
@@ -16,9 +17,14 @@ export async function loadReport(kind: string, query: URLSearchParams): Promise<
   if (kind === "pending") {
     const [bills, members] = await Promise.all([
       fetchBills(supabase, { groupId: uuid(query.get("group")) || undefined }),
-      fetchAll((a, b) => supabase.from("members").select("id, phone").order("id").range(a, b)),
+      fetchAll((a, b) => supabase.from("members").select("id, member_no, phone").order("id").range(a, b)),
     ]);
-    return pendingReport(bills, new Map(members.map((m) => [m.id, m.phone])), today);
+    return pendingReport(
+      bills,
+      new Map(members.map((m) => [m.id, m.phone])),
+      new Map(members.map((m) => [m.id, t.members.code(m.member_no)])),
+      today,
+    );
   }
 
   if (kind === "month") {
@@ -52,7 +58,7 @@ export async function loadReport(kind: string, query: URLSearchParams): Promise<
   if (kind === "member") {
     const id = uuid(query.get("member"));
     if (!id) return null;
-    const { data: member } = await supabase.from("members").select("id, name").eq("id", id).maybeSingle();
+    const { data: member } = await supabase.from("members").select("id, member_no, name").eq("id", id).maybeSingle();
     if (!member) return null;
     const bills = await fetchBills(supabase, { partyId: id });
     const payments = [];

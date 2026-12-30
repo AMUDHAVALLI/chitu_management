@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { Avatar } from "@/components/avatar";
+import { BackButton } from "@/components/back-button";
 import { BottomNav } from "@/components/bottom-nav";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/en";
@@ -33,7 +34,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </button>
         </form>
       </header>
-      <main className="grid gap-4 p-4">{children}</main>
+      <main className="grid gap-4 p-4">
+        <BackButton home={user.role === "owner" ? "/dashboard" : "/collect"} />
+        {children}
+      </main>
       <BottomNav links={links} />
     </div>
   );

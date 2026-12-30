@@ -77,7 +77,10 @@ test("owner sets up a collector, a member, a group and seats", async ({ page }) 
   await expect(page.getByText("Company month: no auction, no commission.")).toBeVisible();
   await expect(preview).toContainText("₹8,000");
 
-  await page.getByLabel("Member", { exact: true }).first().selectOption({ label: memberName });
+  // The list shows each name with its member ID.
+  const members = page.getByLabel("Member", { exact: true }).first();
+  const option = members.locator("option", { hasText: memberName });
+  await members.selectOption((await option.getAttribute("value"))!);
   await page.getByLabel("How many seats").fill("2");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("2 of 25 seats filled")).toBeVisible();

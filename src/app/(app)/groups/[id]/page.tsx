@@ -38,7 +38,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
 
   const [seatResult, memberResult, collectorResult, rateResult, monthResult, bills] = await Promise.all([
     supabase.from("seats").select("*").eq("group_id", group.id).order("seat_number"),
-    supabase.from("members").select("id, name").order("name"),
+    supabase.from("members").select("id, member_no, name").order("name"),
     supabase.from("profiles").select("id, name").eq("role", "collector").order("name"),
     supabase.from("commission_rates").select("*").eq("group_id", group.id).order("from_month_number"),
     supabase.from("months").select("*").eq("group_id", group.id).order("month_number"),
@@ -51,13 +51,13 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
   const rates = rateResult.data ?? [];
   if (monthResult.error) throw new Error(monthResult.error.message);
   const months = monthResult.data;
-  const memberName = new Map(members.map((m) => [m.id, m.name]));
+  const memberName = new Map(members.map((m) => [m.id, `${m.name} (${t.members.code(m.member_no)})`]));
   const collectorName = new Map(collectors.map((c) => [c.id, c.name]));
   const filled = seats.filter((s) => s.member_id).length;
 
   const memberOptions = members.map((m) => (
     <option key={m.id} value={m.id}>
-      {m.name}
+      {m.name} ({t.members.code(m.member_no)})
     </option>
   ));
 
