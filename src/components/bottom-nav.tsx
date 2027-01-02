@@ -16,7 +16,7 @@ const ICONS = {
 export function BottomNav({ links }: { links: { href: keyof typeof ICONS; label: string }[] }) {
   const path = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card shadow-[0_-4px_16px_rgb(0_0_0/0.05)]">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-card shadow-[0_-4px_20px_rgb(8_26_58/0.07)]">
       <ul className="mx-auto flex max-w-2xl pb-[env(safe-area-inset-bottom)]">
         {links.map((link) => {
           const Icon = ICONS[link.href];

@@ -1,6 +1,6 @@
 /** All text shown in the app. Add ta.ts with the same shape for Tamil. */
 export const t = {
-  appName: "Chitu",
+  appName: "MDRT Chits",
   nav: { home: "Home", collect: "Collect", groups: "Groups", members: "Members", users: "Settings", signOut: "Sign out" },
   common: {
     save: "Save",
@@ -246,6 +246,7 @@ export const t = {
   log: { title: "Change log", empty: "Nothing yet.", system: "System", older: "Older entries" },
   dashboard: {
     title: "Home",
+    reminders: "Reminders",
     collectedOf: (billed: string) => `of ${billed} billed`,
     thisMonth: (label: string) => `Bills for ${label}`,
     allPending: "Pending, all months",

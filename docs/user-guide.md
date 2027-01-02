@@ -1,4 +1,4 @@
-# Chitu user guide
+# MDRT Chits user guide
 
 ## Signing in and installing
 

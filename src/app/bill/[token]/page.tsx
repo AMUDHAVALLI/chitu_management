@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { CopyButton } from "@/components/copy-button";
+import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { formatINR, paiseToInput } from "@/lib/calc/money";
 import { formatDate, formatMonth } from "@/lib/dates";
@@ -48,11 +49,12 @@ export default async function BillPageView({ params }: PageProps<"/bill/[token]"
 
   return (
     <main className="mx-auto grid max-w-md gap-4 p-4">
-      <header className="grid gap-1 rounded-3xl bg-linear-to-br from-teal-700 to-teal-950 p-5 text-white shadow-lg">
+      <Logo className="size-24 justify-self-center" />
+      <header className="hero grid gap-1">
         <h1 className="text-xl font-bold">{page.name}</h1>
         <p data-testid="bill-total">
           <span className="block text-sm opacity-80">{total > 0 ? t.billPage.total : t.pending.none}</span>{" "}
-          {total > 0 && <strong className="text-4xl tabular-nums">{formatINR(total)}</strong>}
+          {total > 0 && <strong className="text-4xl text-gold-light tabular-nums">{formatINR(total)}</strong>}
         </p>
       </header>
 

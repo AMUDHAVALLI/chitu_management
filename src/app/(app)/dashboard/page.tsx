@@ -1,5 +1,6 @@
-import { Clock, FileText, MessageCircle } from "lucide-react";
+import { Clock, FileText, HandCoins, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import { Bar } from "@/components/hero";
 import { requireOwner } from "@/lib/auth";
 import { fetchBills } from "@/lib/bills";
 import { formatINR } from "@/lib/calc/money";
@@ -10,24 +11,32 @@ import { dashboard } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 
 const TONES = {
-  plain: "bg-card",
-  warn: "border-amber-200 bg-amber-50 text-amber-950",
-  alert: "border-rose-200 bg-rose-50 text-rose-950",
+  plain: "text-foreground",
+  warn: "text-amber-700",
+  alert: "text-rose-700",
 };
 
 function Stat({ label, value, id, tone = "plain" }: { label: string; value: string; id?: string; tone?: keyof typeof TONES }) {
   return (
-    <div className={`rounded-2xl border p-4 shadow-sm ${TONES[tone]}`} data-testid={id}>
-      <p className="text-sm opacity-70">{label}</p>
-      <p className="text-xl font-bold tabular-nums">{value}</p>
+    <div className="panel" data-testid={id}>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className={`text-xl font-bold tabular-nums ${TONES[tone]}`}>{value}</p>
     </div>
   );
 }
 
-function Shortcut({ href, label, icon: Icon }: { href: "/pending" | "/reminders" | "/reports"; label: string; icon: typeof Clock }) {
+function Shortcut({
+  href,
+  label,
+  icon: Icon,
+}: {
+  href: "/collect" | "/pending" | "/reminders" | "/reports";
+  label: string;
+  icon: typeof Clock;
+}) {
   return (
-    <Link href={href} className="panel grid justify-items-center gap-2 px-2 text-center text-sm font-semibold">
-      <span className="rounded-full bg-secondary p-3 text-primary">
+    <Link href={href} className="grid content-start justify-items-center gap-2 py-1 text-center text-xs font-semibold">
+      <span className="rounded-2xl bg-secondary p-3 text-gold-dark">
         <Icon aria-hidden="true" className="size-6" />
       </span>
       {label}
@@ -51,36 +60,59 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t.dashboard.title}</h1>
+      <h1 className="sr-only">{t.dashboard.title}</h1>
 
-      <section className="grid gap-3 rounded-3xl bg-linear-to-br from-teal-700 to-teal-950 p-5 text-white shadow-lg">
-        <h2 className="text-sm font-semibold opacity-80">{t.dashboard.thisMonth(label)}</h2>
-        <div data-testid="month-collected">
-          <p className="text-sm opacity-80">{t.money.collected}</p>
-          <p className="text-3xl font-bold tabular-nums">{formatINR(figures.thisMonth.collectedPaise)}</p>
-          <p className="text-sm opacity-80">{t.dashboard.collectedOf(formatINR(figures.thisMonth.billedPaise))}</p>
-        </div>
-        <progress
-          aria-hidden="true"
-          className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-white [&::-webkit-progress-bar]:bg-white/25 [&::-webkit-progress-value]:bg-white"
-          value={figures.thisMonth.collectedPaise}
-          max={Math.max(figures.thisMonth.billedPaise, 1)}
-        />
-        <p data-testid="month-pending">
-          {t.money.pending}: <strong className="tabular-nums">{formatINR(figures.thisMonth.pendingPaise)}</strong>
-        </p>
-      </section>
+      <div>
+        <section className="hero grid gap-3 pb-14">
+          <h2 className="text-sm font-semibold text-gold-light">{t.dashboard.thisMonth(label)}</h2>
+          <p data-testid="month-pending">
+            <span className="block text-sm opacity-80">{t.money.pending}</span>{" "}
+            <strong className="text-4xl text-gold-light tabular-nums">{formatINR(figures.thisMonth.pendingPaise)}</strong>
+          </p>
+          <Bar value={figures.thisMonth.collectedPaise} max={figures.thisMonth.billedPaise} />
+          <p className="text-sm" data-testid="month-collected">
+            <span className="opacity-80">{t.money.collected}</span>{" "}
+            <strong className="tabular-nums">{formatINR(figures.thisMonth.collectedPaise)}</strong>{" "}
+            <span className="opacity-80">{t.dashboard.collectedOf(formatINR(figures.thisMonth.billedPaise))}</span>
+          </p>
+        </section>
+        <nav className="panel relative mx-3 -mt-9 grid grid-cols-4 gap-1 px-2 shadow-md">
+          <Shortcut href="/collect" label={t.nav.collect} icon={HandCoins} />
+          <Shortcut href="/pending" label={t.pending.title} icon={Clock} />
+          <Shortcut href="/reminders" label={t.dashboard.reminders} icon={MessageCircle} />
+          <Shortcut href="/reports" label={t.reports.title} icon={FileText} />
+        </nav>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Stat id="all-pending" tone="warn" label={t.dashboard.allPending} value={formatINR(figures.pendingPaise)} />
         <Stat id="overdue" tone="alert" label={t.dashboard.overdue} value={formatINR(figures.overduePaise)} />
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <Shortcut href="/pending" label={t.pending.title} icon={Clock} />
-        <Shortcut href="/reminders" label={t.reminders.title} icon={MessageCircle} />
-        <Shortcut href="/reports" label={t.reports.title} icon={FileText} />
-      </div>
+      <h2 className="text-lg font-semibold">{t.dashboard.groups}</h2>
+      <ul className="grid gap-2">
+        {figures.groups.map((group) => (
+          <li key={group.id} data-testid="group-progress">
+            <Link href={`/groups/${group.id}`} className="grid gap-2 panel">
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-primary">{group.name}</span>
+                <span className="shrink-0 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-gold-dark">
+                  {t.dashboard.progress(group.held, group.seat_count)}
+                </span>
+              </span>
+              <span aria-hidden="true" className="flex gap-px">
+                {Array.from({ length: group.seat_count }, (_, i) => (
+                  <span key={i} className={`h-1.5 flex-1 rounded-full ${i < group.held ? "bg-gold" : "bg-muted"}`} />
+                ))}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t.money.collected} {formatINR(group.collectedPaise)}, {t.money.pending}{" "}
+                {formatINR(group.pendingPaise)}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <h2 className="text-lg font-semibold">{t.dashboard.payoutsDue}</h2>
       {figures.payoutsDue.length === 0 && <p className="text-muted-foreground">{t.dashboard.noPayouts}</p>}
@@ -104,29 +136,6 @@ export default async function DashboardPage() {
         <Stat id="commission-month" label={t.dashboard.commissionMonth(label)} value={formatINR(figures.commissionThisMonthPaise)} />
         <Stat id="commission-total" label={t.dashboard.commissionTotal} value={formatINR(figures.commissionTotalPaise)} />
       </div>
-
-      <h2 className="text-lg font-semibold">{t.dashboard.groups}</h2>
-      <ul className="grid gap-2">
-        {figures.groups.map((group) => (
-          <li key={group.id} data-testid="group-progress">
-            <Link href={`/groups/${group.id}`} className="grid gap-1 panel">
-              <span className="flex justify-between gap-2">
-                <span className="font-medium">{group.name}</span>
-                <span className="text-sm">{t.dashboard.progress(group.held, group.seat_count)}</span>
-              </span>
-              <progress
-                className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
-                value={group.held}
-                max={group.seat_count}
-              />
-              <span className="text-sm">
-                {t.money.collected} {formatINR(group.collectedPaise)}, {t.money.pending}{" "}
-                {formatINR(group.pendingPaise)}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }

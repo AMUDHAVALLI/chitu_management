@@ -4,6 +4,7 @@ import { signOut } from "@/app/login/actions";
 import { Avatar } from "@/components/avatar";
 import { BackButton } from "@/components/back-button";
 import { BottomNav } from "@/components/bottom-nav";
+import { Logo } from "@/components/logo";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/en";
 
@@ -19,8 +20,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="mx-auto max-w-2xl pb-28">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b bg-card/95 px-4 py-2 backdrop-blur">
-        <Link href="/account" className="flex min-w-0 items-center gap-3 py-1">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b-2 border-gold/60 bg-card/95 px-4 py-2 backdrop-blur">
+        <Logo className="size-11 shrink-0" />
+        <Link href="/account" className="flex min-w-0 flex-1 items-center gap-3 py-1">
           <Avatar name={user.name} />
           <span className="truncate font-semibold">{user.name}</span>
         </Link>

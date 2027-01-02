@@ -6,6 +6,11 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-navy: #12336b;
+  --color-navy-deep: #081a3a;
+  --color-gold: #d4a531;
+  --color-gold-light: #f2d37a;
+  --color-gold-dark: #8a6510;
   --color-foreground: var(--foreground);
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, monospace;
@@ -49,24 +54,24 @@
 }
 
 :root {
-  --background: oklch(0.975 0.008 180);
-  --foreground: oklch(0.22 0.025 220);
+  --background: #f7f5f0;
+  --foreground: #141b2d;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.025 220);
+  --card-foreground: #141b2d;
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.48 0.095 185);
-  --primary-foreground: oklch(0.99 0.005 180);
-  --secondary: oklch(0.945 0.02 185);
-  --secondary-foreground: oklch(0.32 0.06 190);
-  --muted: oklch(0.95 0.012 185);
-  --muted-foreground: oklch(0.47 0.025 220);
-  --accent: oklch(0.945 0.02 185);
+  --primary: #12336b;
+  --primary-foreground: #ffffff;
+  --secondary: #fbf1d5;
+  --secondary-foreground: #5c430a;
+  --muted: #f1eee6;
+  --muted-foreground: #5b6275;
+  --accent: #fbf1d5;
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.015 190);
-  --input: oklch(0.86 0.02 190);
-  --ring: oklch(0.6 0.09 185);
+  --border: #e9e4d8;
+  --input: #d9d3c4;
+  --ring: #c9992b;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -139,7 +144,7 @@
 
 /* A white box that holds one thing: a form, a bill, a list row. */
 @utility panel {
-  @apply rounded-2xl border bg-card p-4 shadow-sm;
+  @apply rounded-2xl border bg-card p-4 shadow-xs;
 }
 
 @layer base {
@@ -154,6 +159,11 @@
   h1 {
     letter-spacing: -0.015em;
   }
+}
+
+/* The navy card that heads a page. */
+@utility hero {
+  @apply rounded-3xl bg-linear-to-br from-navy to-navy-deep p-5 text-white shadow-lg shadow-navy/20;
 }
 
 /* Fold-away sections read as tappable rows, with an arrow that turns. */

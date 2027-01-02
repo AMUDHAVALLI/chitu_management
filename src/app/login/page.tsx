@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
 import { Input } from "@/components/ui/input";
+import { Logo } from "@/components/logo";
 import { t } from "@/lib/i18n/en";
 import { signIn } from "./actions";
 
@@ -8,17 +9,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { blocked } = await searchParams;
   return (
     <main className="mx-auto grid min-h-dvh max-w-sm content-center gap-6 p-4">
-      <div className="grid justify-items-center gap-3 text-center">
-        <span
-          aria-hidden="true"
-          className="flex size-20 items-center justify-center rounded-3xl bg-linear-to-br from-teal-600 to-teal-900 text-4xl font-bold text-white shadow-lg"
-        >
-          ₹
-        </span>
+      <div className="hero grid justify-items-center gap-3 py-8 text-center">
+        <Logo className="size-36 ring-4 ring-gold/50" />
         <h1 className="text-2xl font-bold">
           {t.appName}: {t.login.title}
         </h1>
-        <p className="text-muted-foreground">{t.login.tagline}</p>
+        <p className="text-sm text-gold-light">{t.login.tagline}</p>
       </div>
       <div className="panel grid gap-4">
       {blocked && <p className="text-destructive">{t.login.blocked}</p>}

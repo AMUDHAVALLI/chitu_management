@@ -1,4 +1,4 @@
-# Chitu
+# MDRT Chits
 
 Chit fund management.
 
