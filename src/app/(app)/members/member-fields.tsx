@@ -23,8 +23,8 @@ export function MemberFields({
       <Field label={t.members.name}>
         <Input name="name" defaultValue={member?.name} required />
       </Field>
-      <Field label={`${t.members.phone} (${t.common.optional})`}>
-        <Input name="phone" type="tel" inputMode="numeric" defaultValue={member?.phone ?? ""} />
+      <Field label={t.members.phone}>
+        <Input name="phone" type="tel" inputMode="numeric" defaultValue={member?.phone ?? ""} required />
       </Field>
       <Field label={t.members.introducedBy}>
         <NativeSelect name="introducedBy" defaultValue={member?.introduced_by ?? ""}>

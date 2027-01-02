@@ -48,9 +48,15 @@ export const loginSchema = z.object({
   password: z.string().min(1, t.errors.password),
 });
 
+// Every member needs a number: reminders are sent to it.
+const requiredPhone = z
+  .string()
+  .transform((v) => v.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^[6-9]\d{9}$/, t.errors.memberPhone));
+
 export const memberSchema = z.object({
   name,
-  phone,
+  phone: requiredPhone,
   introducedBy: optionalId,
   notes: z.string().trim().max(1000).transform((v) => v || null),
 });

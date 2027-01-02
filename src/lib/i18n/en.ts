@@ -27,6 +27,7 @@ export const t = {
     name: "Enter a name.",
     member: "Choose a member.",
     phone: "Enter a 10-digit mobile number, or leave it empty.",
+    memberPhone: "Enter the member's 10-digit mobile number.",
     amount: "Enter an amount, for example 1,81,500.",
     percent: "Enter a percent between 0 and 100.",
     seatCount: "Seats must be between 2 and 200.",
@@ -49,6 +50,9 @@ export const t = {
     splitMismatch: "The split does not add up to the amount received.",
   },
   members: {
+    withoutPhone: (n: number) => `${n} members have no mobile number, so they get no reminders.`,
+    showThem: "Show them",
+    showAll: "Show everyone",
     id: "Member ID",
     code: (n: number) => `M${String(n).padStart(3, "0")}`,
     title: "Members",

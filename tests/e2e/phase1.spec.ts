@@ -54,6 +54,7 @@ test("owner sets up a collector, a member, a group and seats", async ({ page }) 
   await page.getByRole("link", { name: "Members" }).click();
   await page.locator("summary", { hasText: "Add member" }).click();
   await page.getByLabel("Name", { exact: true }).fill(memberName);
+  await page.getByLabel("Mobile number").fill("9000000000");
   await page.getByRole("button", { name: "Add member" }).click();
   await expect(page.getByRole("heading", { name: memberName })).toBeVisible();
 

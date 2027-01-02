@@ -12,7 +12,7 @@ import { MemberFields } from "./member-fields";
 
 export default async function MembersPage({ searchParams }: PageProps<"/members">) {
   const user = await requireUser();
-  const { q } = await searchParams;
+  const { q, missing } = await searchParams;
   // Strip characters that have a meaning inside a PostgREST filter.
   const search = typeof q === "string" ? q.replace(/[,()%*\\"]/g, "").trim() : "";
 
@@ -22,11 +22,15 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   const id = /^m?0*(\d{1,6})$/i.exec(search)?.[1];
   const byId = id ? `,member_no.eq.${id}` : "";
   if (search) query = query.or(`name.ilike.%${search}%,phone.ilike.%${search}%${byId}`);
+  if (missing) query = query.or("phone.is.null,phone.eq.");
   const { data: members, error } = await query;
   if (error) throw new Error(error.message);
 
   const isOwner = user.role === "owner";
   const all = isOwner ? (await supabase.from("members").select("id, name").order("name")).data : null;
+  const withoutPhone = isOwner
+    ? ((await supabase.from("members").select("id", { count: "exact", head: true }).or("phone.is.null,phone.eq.")).count ?? 0)
+    : 0;
 
   return (
     <>
@@ -47,6 +51,15 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
             </ActionForm>
           </div>
         </details>
+      )}
+
+      {withoutPhone > 0 && (
+        <p className="rounded-2xl bg-amber-100 p-3 text-sm font-medium text-amber-950" data-testid="no-phone">
+          {t.members.withoutPhone(withoutPhone)}{" "}
+          <Link href={missing ? "/members" : "/members?missing=1"} className="underline">
+            {missing ? t.members.showAll : t.members.showThem}
+          </Link>
+        </p>
       )}
 
       {members.length === 0 && <p className="text-muted-foreground">{t.members.empty}</p>}
