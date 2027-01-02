@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { gatewayConfig } from "@/lib/sms/gateway";
 import { runReminders } from "@/lib/sms/run";
+import { testRound } from "@/lib/sms/test-round";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -20,5 +21,7 @@ export async function POST(request: Request) {
   const config = gatewayConfig();
   const appUrl = process.env.APP_URL;
   if (!config || !appUrl) return new Response("SMS is not set up", { status: 503 });
-  return Response.json(await runReminders(createAdminClient(), config, appUrl));
+  const db = createAdminClient();
+  // TEMPORARY: see test-round.ts.
+  return Response.json((await testRound(db, config)) ?? (await runReminders(db, config, appUrl)));
 }
