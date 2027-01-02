@@ -342,6 +342,9 @@ export const t = {
     nothingYet: "Nothing has been sent yet.",
     check: "Check delivery",
     noPhone: "No mobile number",
+    nothingPending: "Nothing is pending for this person.",
+    sendNow: "Send SMS now",
+    sendingNow: "Sent to your phone. It usually goes out within a minute.",
     status: {
       sending: "Sending",
       queued: "Waiting for your phone",

@@ -339,14 +339,14 @@ isOneToOne: false
                   ]
                 },"sms_reminders": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"error": string | null,"id": string,"member_id": string,"run_date": string,"slot": string,"status": string
+                    "amount_paise": number,"created_at": string,"error": string | null,"id": string,"member_id": string,"run_date": string,"slot": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id": string,"run_date": string,"slot": string,"status"?: string
+                    "amount_paise": number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id": string,"run_date": string,"slot"?: string | null,"status"?: string
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id"?: string,"run_date"?: string,"slot"?: string,"status"?: string
+                    "amount_paise"?: number,"created_at"?: string,"error"?: string | null,"id"?: string,"member_id"?: string,"run_date"?: string,"slot"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {

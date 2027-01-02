@@ -55,7 +55,7 @@ async function call(config: GatewayConfig, path: string, body?: unknown): Promis
 /** Puts one SMS in the phone's queue. `mobile` is the 10 digit Indian number. */
 export async function sendSms(
   config: GatewayConfig,
-  message: { id: string; mobile: string; text: string; validUntil?: string },
+  message: { id: string; mobile: string; text: string; validUntil?: string; urgent?: boolean },
 ): Promise<void> {
   await call(config, "/messages", {
     id: message.id,
@@ -63,6 +63,8 @@ export async function sendSms(
     phoneNumbers: [encrypt(`+91${message.mobile}`, config.passphrase)],
     isEncrypted: true,
     ...(message.validUntil ? { validUntil: message.validUntil } : {}),
+    // 100 and above skips the phone app's delays and working hours.
+    ...(message.urgent ? { priority: 100 } : {}),
   });
 }
 

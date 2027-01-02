@@ -2,7 +2,7 @@ import { createDecipheriv, pbkdf2Sync, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { GatewayConfig } from "@/lib/sms/gateway";
-import { runReminders } from "@/lib/sms/run";
+import { runReminders, sendNow } from "@/lib/sms/run";
 import { admin, anonymous, signedInUser, type Client } from "./helpers";
 
 // A stand-in for the SMS gateway, so that nothing real is ever sent.
@@ -119,6 +119,20 @@ describe("automatic SMS reminders", () => {
     const paid = (await rows("evening")).map((r) => r.member_id);
     expect(paid).toContain(members.Owes);
     expect(paid).not.toContain(members.Pays);
+  });
+
+  it("sends to one person at once, as often as asked, even while switched off", async () => {
+    must(await owner.from("settings").update({ sms_enabled: false }).eq("only_row", true).select("id"));
+    const before = sent.length;
+    for (let i = 0; i < 2; i++) {
+      expect(await sendNow(admin, config, "https://chit.example", members.Owes, "2026-05-02")).toEqual({});
+    }
+    expect(sent).toHaveLength(before + 2);
+    expect(sent.at(-1)).toMatchObject({ priority: 100 });
+    expect(read(sent.at(-1)!.textMessage.text)).toContain("Rs 14,000");
+    expect((await sendNow(admin, config, "https://chit.example", members.Pays, "2026-05-02")).error).toBeTruthy();
+    expect((await sendNow(admin, config, "https://chit.example", members.Silent, "2026-05-02")).error).toBeTruthy();
+    expect(sent).toHaveLength(before + 2);
   });
 
   it("shows the log to the owner only", async () => {

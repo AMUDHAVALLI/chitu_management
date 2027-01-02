@@ -11,6 +11,76 @@ import { dueRound } from "./schedule";
 
 type Client = SupabaseClient<Database>;
 
+const smsText = (name: string, paise: number, appUrl: string, token: string | undefined) =>
+  t.sms.message(
+    name,
+    formatINR(paise).replace("₹", "Rs "),
+    `${appUrl.replace(/\/$/, "")}/bill/${token}`,
+  );
+
+/** Gives each of these members a bill link if they have none yet. */
+async function ensureLinks(db: Client, ids: string[]): Promise<void> {
+  const links = await db.from("member_bill_links").upsert(
+    ids.map((member_id) => ({ member_id, token: randomBytes(32).toString("base64url") })),
+    { onConflict: "member_id", ignoreDuplicates: true },
+  );
+  if (links.error) throw new Error(links.error.message);
+}
+
+/**
+ * The owner's "send now": one SMS to one person for everything they have pending,
+ * whether the timer is on or off. `db` must be the service role client.
+ */
+export async function sendNow(
+  db: Client,
+  config: GatewayConfig,
+  appUrl: string,
+  memberId: string,
+  today: string,
+): Promise<{ error?: string }> {
+  const bills = await fetchAll<ReportBill>(
+    (from, to) =>
+      db
+        .from("bill_status")
+        .select("*")
+        .eq("payer_id", memberId)
+        .gt("balance_paise", 0)
+        .order("id")
+        .range(from, to) as unknown as PromiseLike<{ data: ReportBill[] | null; error: { message: string } | null }>,
+  );
+  const [payer] = pendingByPayer(bills);
+  if (!payer) return { error: t.sms.nothingPending };
+  const member = await db.from("members").select("phone").eq("id", memberId).single();
+  if (member.error) throw new Error(member.error.message);
+  if (!member.data.phone) return { error: t.sms.noPhone };
+  await ensureLinks(db, [memberId]);
+  const link = await db.from("member_bill_links").select("token").eq("member_id", memberId).single();
+  if (link.error) throw new Error(link.error.message);
+
+  const row = await db
+    .from("sms_reminders")
+    .insert({ run_date: today, member_id: memberId, amount_paise: payer.totalPaise })
+    .select("id")
+    .single();
+  if (row.error) throw new Error(row.error.message);
+  let error: string | null = null;
+  try {
+    await sendSms(config, {
+      id: row.data.id,
+      mobile: member.data.phone,
+      text: smsText(payer.name, payer.totalPaise, appUrl, link.data.token),
+      // A phone that is switched off should not send this hours later.
+      validUntil: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      urgent: true,
+    });
+  } catch (problem) {
+    error = problem instanceof Error ? problem.message : String(problem);
+  }
+  const saved = await db.from("sms_reminders").update({ status: error ? "failed" : "queued", error }).eq("id", row.data.id);
+  if (saved.error) throw new Error(saved.error.message);
+  return error ? { error } : {};
+}
+
 export type RunResult =
   | { skipped: "not_time" | "switched_off" }
   | { skipped?: never; queued: number; failed: number };
@@ -65,11 +135,7 @@ export async function runReminders(
   if (payers.length === 0) return { queued: 0, failed: 0 };
   const ids = payers.map((p) => p.id);
 
-  const links = await db.from("member_bill_links").upsert(
-    ids.map((member_id) => ({ member_id, token: randomBytes(32).toString("base64url") })),
-    { onConflict: "member_id", ignoreDuplicates: true },
-  );
-  if (links.error) throw new Error(links.error.message);
+  await ensureLinks(db, ids);
 
   const [members, tokens] = await Promise.all([
     fetchAll((a, b) => db.from("members").select("id, phone").order("id").range(a, b)),
@@ -97,9 +163,7 @@ export async function runReminders(
     let error: string | null = null;
     try {
       if (!phone) throw new Error(t.sms.noPhone);
-      const total = formatINR(payer.totalPaise).replace("₹", "Rs ");
-      const link = `${appUrl.replace(/\/$/, "")}/bill/${tokenOf.get(row.member_id)}`;
-      const text = t.sms.message(payer.name, total, link);
+      const text = smsText(payer.name, payer.totalPaise, appUrl, tokenOf.get(row.member_id));
       await sendSms(config, { id: row.id, mobile: phone, text, validUntil: round.validUntil });
       queued++;
     } catch (problem) {

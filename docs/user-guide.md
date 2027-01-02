@@ -100,6 +100,9 @@ link to their bill page. Anyone you have marked as paid before 8 PM does not get
 6. Give the username, password and passphrase to the person who runs the app (see
    docs/deploy.md). Do not send them in a chat group.
 
+**Send one now.** Under "WhatsApp reminders", "Send SMS now" sends that person their amount and
+bill link at once, whether automatic sending is on or off.
+
 **Use it.** Home, "WhatsApp reminders", "Automatic SMS reminders". Send a test SMS to yourself,
 then turn sending on. The list there shows who was sent a message and which ones failed.
 

@@ -10,9 +10,11 @@ type Props = {
   submit: string;
   variant?: "default" | "outline" | "destructive";
   children?: React.ReactNode;
+  /** What to say when it worked, if "Saved" is not the right word. */
+  done?: string;
 };
 
-export function ActionForm({ action, submit, variant = "default", children }: Props) {
+export function ActionForm({ action, submit, variant = "default", children, done }: Props) {
   const [state, run, pending] = useActionState(action, {});
 
   return (
@@ -34,7 +36,7 @@ export function ActionForm({ action, submit, variant = "default", children }: Pr
       )}
       {state.ok && !pending && (
         <p role="status" className="rounded-xl bg-green-50 px-3 py-2 text-sm font-medium text-green-800">
-          {t.common.saved}
+          {done ?? t.common.saved}
         </p>
       )}
       <Button type="submit" variant={variant} disabled={pending}>

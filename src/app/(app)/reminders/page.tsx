@@ -13,9 +13,10 @@ import { t } from "@/lib/i18n/en";
 import { billLabel } from "@/lib/seat-label";
 import { dueLines, fillTemplate, whatsappLink } from "@/lib/messages";
 import { pendingByPayer } from "@/lib/reports";
+import { gatewayConfig } from "@/lib/sms/gateway";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { createLinks, resetLink } from "./actions";
+import { createLinks, resetLink, sendSmsNow } from "./actions";
 
 export default async function RemindersPage() {
   await requireOwner();
@@ -28,6 +29,8 @@ export default async function RemindersPage() {
     appUrl(),
   ]);
   if (settings.error) throw new Error(settings.error.message);
+
+  const sms = gatewayConfig() !== null;
 
   // One message per person who pays, covering every seat in every group.
   const payers = pendingByPayer(bills);
@@ -65,6 +68,13 @@ export default async function RemindersPage() {
                 <span className="min-w-0 flex-1 truncate">{payer.name}</span>
                 <span className="text-lg tabular-nums">{formatINR(payer.totalPaise)}</span>
               </p>
+              {sms && phone && (
+                <ActionForm
+                  action={sendSmsNow.bind(null, payer.id)}
+                  submit={t.sms.sendNow}
+                  done={t.sms.sendingNow}
+                />
+              )}
               {token && (
                 <>
                   <details>

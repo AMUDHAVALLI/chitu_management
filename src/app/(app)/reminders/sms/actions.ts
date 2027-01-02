@@ -27,7 +27,7 @@ export async function testSms(_: FormState, form: FormData): Promise<FormState> 
   const mobile = String(form.get("mobile") ?? "").trim();
   if (!/^[6-9]\d{9}$/.test(mobile)) return { error: t.errors.phone };
   try {
-    await sendSms(config, { id: randomUUID(), mobile, text: t.sms.testMessage });
+    await sendSms(config, { id: randomUUID(), mobile, text: t.sms.testMessage, urgent: true });
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
